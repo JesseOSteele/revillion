@@ -1578,16 +1578,26 @@ let TURN_MS=20000, GAP_MS=7000;
 const PNAME="revillion-";
 const DEF_CFG={mode:"turns",maxp:8,rounds:5,rtime:25,lives:3,turn:20,fails:2,hot:8,earn:200,maxLives:5,subject:"m"};
 let RES_MS=12000;
-// Free relay (TURN) so phones on different networks can connect.
-const ICE=[
-  {urls:"stun:stun.relay.metered.ca:80"},
-  {urls:"turn:global.relay.metered.ca:80",username:"f292e9c844e51ed8630c5953",credential:"3lfQkCGP0ScpOQRy"},
-  {urls:"turn:global.relay.metered.ca:80?transport=tcp",username:"f292e9c844e51ed8630c5953",credential:"3lfQkCGP0ScpOQRy"},
-  {urls:"turn:global.relay.metered.ca:443",username:"f292e9c844e51ed8630c5953",credential:"3lfQkCGP0ScpOQRy"},
-  {urls:"turns:global.relay.metered.ca:443?transport=tcp",username:"f292e9c844e51ed8630c5953",credential:"3lfQkCGP0ScpOQRy"}
-];
-const TURN={app:"set"};
-async function iceConfig(){return {iceServers:[{urls:"stun:stun.l.google.com:19302"},...ICE]};}
+// TURN relay so phones on different networks can connect. Short-lived credentials come from our Worker.
+const TURN_URL="https://revillion-turn.steele-jesse.workers.dev";
+const STUN_ONLY=[{urls:"stun:stun.l.google.com:19302"},{urls:"stun:stun.relay.metered.ca:80"}];
+let ICE_CACHE=null;
+async function iceConfig(){
+  if(ICE_CACHE&&Date.now()<ICE_CACHE.exp) return {iceServers:ICE_CACHE.servers};
+  try{
+    const ctl=new AbortController(); const t=setTimeout(()=>ctl.abort(),6000);
+    const r=await fetch(TURN_URL,{signal:ctl.signal,cache:"no-store"}); clearTimeout(t);
+    if(!r.ok) throw new Error("turn "+r.status);
+    const d=await r.json();
+    if(!d||!Array.isArray(d.iceServers)||!d.iceServers.length) throw new Error("bad turn reply");
+    const servers=[{urls:"stun:stun.l.google.com:19302"},...d.iceServers];
+    ICE_CACHE={servers,exp:Date.now()+3*3600*1000};
+    return {iceServers:servers};
+  }catch(e){
+    console.warn("TURN fetch failed, using STUN only",e);
+    return {iceServers:STUN_ONLY};
+  }
+}
 let PM=null, seenSeq=0;
 const hearts=(n,cfg)=>"♥".repeat(Math.max(0,n))+"·".repeat(Math.max(0,cfg.lives-n));
 const rshuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
@@ -1755,7 +1765,7 @@ async function joinGame(name,code){
     c.on("data",d=>{if(d.t==="state"){PM.S=d.S;PM.me=d.me;render();}else if(d.t==="msg")flash(d.text);else if(d.t==="typ")showTyp(d.text);else if(d.t==="cnt")showCnt(d.n);else if(d.t==="deny")fail(d.why);});
     c.on("close",()=>fail("The host left the game."));});
   peer.on("error",e=>fail(e.type==="peer-unavailable"?"No crew found with that code.":"Connection problem ("+e.type+")."));
-  setTimeout(()=>{if(PM&&PM.peer===peer&&!PM.S)fail("Couldn't reach that crew. Check the code and that the host's page is open"+(TURN.app?".":", or try the same Wi-Fi as the host."));},12000);
+  setTimeout(()=>{if(PM&&PM.peer===peer&&!PM.S)fail("Couldn't reach that crew. Check the code and that the host's page is open, or try the same Wi-Fi as the host.");},12000);
 }
 function flash(t){const m=document.getElementById("msg");if(m)m.textContent=t;const i=document.getElementById("in");if(i)i.select();}
 
@@ -1906,7 +1916,7 @@ function setLogos(){
 setLogos();
 /* ---------- Optional Google sign-in (Firebase). Leave FB_CONFIG as null and none of this shows. ----------
    Signed in: your name, daily-play streak and best score are saved to your account and follow you between devices. */
-const FB_CONFIG={apiKey:"AIzaSyA8rnE1PLhDwieii41IUwUyKT_QGFMykvo",authDomain:"revillion.firebaseapp.com",projectId:"revillion",storageBucket:"revillion.firebasestorage.app",messagingSenderId:"929584797001",appId:"1:929584797001:web:16c04713a46fc36470f698"}; // paste your Firebase web config object here, e.g. {apiKey:"...",authDomain:"...",projectId:"...",appId:"..."}
+const FB_CONFIG={apiKey:"AIzaSyAer-l8hBf1J8KxDpdW02ZJuCLGTsKJ7DA",authDomain:"revillion.firebaseapp.com",projectId:"revillion",storageBucket:"revillion.firebasestorage.app",messagingSenderId:"929584797001",appId:"1:929584797001:web:16c04713a46fc36470f698"}; // paste your Firebase web config object here, e.g. {apiKey:"...",authDomain:"...",projectId:"...",appId:"..."}
 const FBV="10.14.1";
 let FB=null, USER=null, ACCT=null;
 const dayNum=()=>Math.floor((Date.now()-new Date().getTimezoneOffset()*60000)/864e5);
