@@ -97,6 +97,19 @@ body.asking #app{padding-bottom:104px}
 #facts{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
 .fact{position:absolute;right:46px;top:0;max-width:44vw;text-align:right;font:600 .74rem/1.25 system-ui,sans-serif;color:#fff;opacity:.72;text-shadow:1px 1px 0 #0a1a33;padding-right:8px;border-right:2px solid rgba(255,255,255,.55);display:none}
 .hrow{display:flex;gap:10px}.hrow button{flex:1;padding:14px 8px}
+.kr{max-width:560px;margin:0 auto;padding-top:56px;font-family:ui-monospace,monospace}
+.krh{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}.krl{font:700 1.1rem "Pixelify Sans",ui-monospace,monospace;letter-spacing:.08em;color:#fff;text-shadow:-2px 0 #ff4d5e,2px 0 #2fd8ff}.krd{font-size:.62rem;letter-spacing:.14em;color:#8fb0d8}
+.krs{display:flex;align-items:baseline;gap:10px;margin:4px 0}.krs b{font:700 4.2rem/1 "Pixelify Sans",ui-monospace,monospace;color:#fff;text-shadow:0 4px 0 #0a1a33}.krs small{font-size:.7rem;color:#2fd8ff}
+.krc{height:64px;margin-top:8px}.krc:empty{display:none}.krc svg{width:100%;height:100%;display:block}.krcap{font-size:.62rem;letter-spacing:.12em;color:#2fd8ff;margin:4px 0 14px;min-height:1em}.krcap b{color:#fff}
+.krt{font-size:.62rem;letter-spacing:.16em;color:#8fb0d8;margin:14px 0 8px;border-bottom:1px solid #2f9bff55;padding-bottom:4px}.krt i{font-style:normal;opacity:.6;margin-left:8px}
+.krlog{display:flex;gap:6px;align-items:flex-start;height:130px;background:#0a1a33cc;border:1px solid #2f9bff55;padding:8px 8px 0}
+.krcol{flex:1;display:flex;flex-direction:column;align-items:center;height:100%}.krcol span{width:2px;background:currentColor;opacity:.55}.krcol i{width:12px;height:12px;background:currentColor;border-radius:50%;box-shadow:0 0 8px currentColor;flex:none}.krcol em{font:normal .6rem ui-monospace,monospace;color:#8fb0d8;margin-top:auto;padding-bottom:4px}
+.krb{background:#0a1a33cc;border:1px solid #2f9bff55;padding:4px 10px}.krb p{display:grid;grid-template-columns:72px 1fr;gap:2px 8px;margin:0;padding:7px 0;font-size:.64rem;opacity:.45;border-bottom:1px solid #2f9bff22}.krb p:last-child{border:0}.krb p.on{opacity:1}.krb u{text-decoration:none;grid-row:span 2;color:#8fb0d8}.krb b{font-size:.78rem;color:currentColor}.krb span{color:#c9d6ea}
+.kr button{display:block;width:100%;margin:10px 0 0;border-radius:0;font:700 .9rem ui-monospace,monospace;letter-spacing:.14em;padding:14px 10px;color:#0a1a33;border:0;box-shadow:0 0 0 2px #0a1a33,0 0 14px currentColor}
+.kr .krp{background:#ff5c8a;color:#0a1a33}.kr .krk{background:#4de0ff;color:#0a1a33}
+.krsm{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.kr .krsm button{width:auto;margin:0;padding:7px 10px;font-size:.62rem;background:#0a1a33;color:#9fd2ff;border:2px solid #2f9bff;box-shadow:none}
+.krf{font-size:.62rem;letter-spacing:.1em;color:#8fb0d8;margin:16px 0 8px}.krf b{color:#fff}.krx{margin-top:10px}
+.kr+*,.kr .card,.kr details.rv{font-family:ui-monospace,monospace}.kr details.rv{background:#0a1a33cc;border:1px solid #2f9bff55;padding:8px 10px;margin:6px 0;font-size:.78rem}
 body.sea #day{font-size:1.5rem;padding:22px 18px;letter-spacing:.06em}
 .kh{text-align:center;padding-top:7vh;position:relative;z-index:3}
 .kt{font:700 clamp(2.6rem,13vw,4.6rem)/1 "Pixelify Sans",ui-monospace,monospace;letter-spacing:.06em;margin:0;color:#fff;text-shadow:-3px 0 #ff4d5e,3px 0 #2fd8ff,0 5px 0 #0a1a33}
@@ -1630,7 +1643,8 @@ async function dayRank(b,dc){ // anonymous: one counter per depth bucket per day
     if(!done){await FB.setDoc(ref,{n:FB.increment(1),h:{[k]:FB.increment(1)}},{merge:true});lsSet("rvDay"+dc,"1");}
     const d=(await FB.getDoc(ref)).data();if(!d||!d.n||d.n<5)return;
     let below=0;for(const [kk,v] of Object.entries(d.h||{}))if(+kk.slice(1)<b)below+=v;
-    const e=document.getElementById("pct");if(e){e.style.display="block";e.innerHTML=`Deeper than <b>${Math.round(100*below/d.n)}%</b> of ${d.n} divers on today's dive.`;}}catch{}
+    const e=document.getElementById("pct");if(e){e.innerHTML=`DEEPER THAN <b>${Math.round(100*below/d.n)}%</b> OF ${d.n} DIVERS TODAY`;}
+    const cv=document.getElementById("curve");if(cv){const N=12,h=[];for(let i=0;i<N;i++)h.push((d.h&&d.h["b"+i])||0);const sm=h.map((_,i)=>(h[i-1]||0)*.25+h[i]*.5+(h[i+1]||0)*.25),mx=Math.max(1,...sm),X=i=>6+i*(288/(N-1)),Y=v=>58-v/mx*50,pts=sm.map((v,i)=>[X(i),Y(v)]);let p=`M${pts[0][0]},58`;pts.forEach(q=>p+=` L${q[0]},${q[1]}`);p+=` L${pts[N-1][0]},58Z`;const mk=X(Math.min(N-1,b));cv.innerHTML=`<svg viewBox="0 0 300 64" preserveAspectRatio="none"><path d="${p}" fill="#2fd8ff33" stroke="#2fd8ff" stroke-width="1.5" stroke-linejoin="round"/><line x1="${mk}" x2="${mk}" y1="2" y2="58" stroke="#ff5c8a" stroke-width="2"/></svg>`;}}catch{}
 }
 let PP=null;
 // after the first player starts, everyone gets that exact question list
@@ -1655,14 +1669,19 @@ function results(){
   const text=`Revillion ${THEME==="sea"?"🌊":"🚀"} ${total}${G.endless?" in "+G.res.length+" questions (endless)":"/"+G.ids.length*100}\n${squares}\nCan you beat me? ${url}`;
   const weak=G.ids.filter((_,i)=>G.res[i]<40).map(i=>G.qs[i]);
   const dep=depthNow(),nq=Math.max(1,G.endless?G.res.length:G.ids.length),avg=dep/nq,bi=avg<=150?1:avg<=250?2:avg<=350?3:avg<=449?4:5,band=FISHR[bi],BANDS=["0 – 150","151 – 250","251 – 350","351 – 449","450+"],st=streakGet();
-  app.innerHTML=`<p class="mute" style="margin:0">Dive report</p><h1 style="margin:.1em 0">${dep.toLocaleString()} m</h1>${altitude()}
-  <div class="card"><div class="${rc(bi*20)}" style="font:700 1.5rem/1.1 'Pixelify Sans',ui-monospace,monospace;letter-spacing:.06em;text-transform:uppercase">${band[0]}</div><p style="margin:.3em 0 0">${band[1]}</p>
-  <div style="display:flex;gap:4px;margin-top:12px;flex-wrap:wrap">${G.res.map((p,i)=>`<div class="${rc(p)}" style="flex:1 0 34px;text-align:center;background:#08183a;border-bottom:4px solid currentColor;padding:6px 0;font-size:.8rem"><b>${i+1}</b><br>${distFor(p)}</div>`).join("")}</div>
-  <p class="mute" style="margin:8px 0 0;font-size:.85rem">Depth per question in metres · deeper means rarer · score ${total}${G.endless?" · "+G.res.length+" questions":"/"+G.ids.length*100}</p></div>
-  <div class="card"><b>Depth bands</b>${FISHR.slice(1).map((f,i)=>`<p class="${rc((i+1)*20)}" style="margin:.35em 0;${i+1===bi?"font-weight:800;border-left:4px solid currentColor;padding-left:8px":"opacity:.75"}">${BANDS[i]} m · ${f[0]}<span style="color:var(--fg,#fff);font-weight:500"> — ${f[1]}</span></p>`).join("")}</div>
+  const dno=Math.max(1,Math.floor((Date.parse(today()+"T00:00:00Z")-Date.parse("2026-12-01T00:00:00Z"))/864e5)+1),mxp=Math.max(1,...G.res,1);
+  app.innerHTML=`<div class="kr"><div class="krh"><span class="krl">REVILLION</span><span class="krd">DIVE #${dno} COMPLETE</span></div>
+  <div class="krs"><b>${total}</b><small>${dep.toLocaleString()} m</small></div>
+  <div class="krc" id="curve"></div><div class="krcap" id="pct"></div>
+  <div class="krt">DIVE LOG <i>DEEPER = RARER</i></div>
+  <div class="krlog">${G.res.map((p,i)=>`<div class="krcol"><span class="${rc(p)}" style="height:${Math.max(6,Math.round(p/mxp*90))}px"></span><i class="${rc(p)}"></i><em>${i+1}</em></div>`).join("")}</div>
+  <div class="krt">THE BEARING</div>
+  <div class="krb">${FISHR.slice(1).map((f,i)=>`<p class="${rc((i+1)*20)}${i+1===bi?" on":""}"><u>${BANDS[i]}</u><b>${f[0]}</b><span>${f[1]}</span></p>`).join("")}</div>
+  <button id="sh" class="krp">COPY RESULT</button><button class="krk" id="mr">KEEP DIVING ∞</button>
+  <div class="krsm"><button id="cram">CRAM SHEET</button>${USER&&!G.endless&&!G.revise&&G.ids.length&&(String(G.code).startsWith("daily-")||String(G.code).includes("!"))?`<button id="chal">CHALLENGE</button>`:""}<button id="rf">FRIENDS</button><button id="hm">HOME</button></div><p id="msg" role="status"></p>
+  ${(altitude(),"")}
   ${pileN?`<div class="card">Revision pile: <b>${pileN}</b> question${pileN>1?"s":""} waiting. Get one right in a revise dive and it leaves the pile.<button id="rvp" class="alt">Revise your pile</button></div>`:G.revise?`<div class="card"><b>Pile cleared.</b> Every question you revised is out of the pile.</div>`:""}
-  <div class="card" id="pct" style="font-size:.9rem;display:none"></div>
-  <div class="card" style="font-size:.9rem">Streak ${streakNow()} · best ${store.get()} · next daily dive in <b id="nxt">…</b></div>${GAP}
+  <p class="krf">STREAK ${streakNow()} · BEST ${store.get()} · NEXT DIVE IN <b id="nxt">…</b></p>${GAP}
   ${weak.length?`<div class="card"><b>Revise these</b>${weak.map(q=>`<p>${q.t}: ${esc(q.p)}</p>`).join("")}</div>`:""}
   <div class="card"><b>Your answers</b><small> · tap to see every accepted answer</small></div>
   ${(G.log||[]).map((r,i)=>`<details class="rv"><summary><span class="${rc(r.hit?r.hit.pts:0)}">${r.hit?"+"+r.hit.pts:"0"}</span> ${esc(r.q.p)}</summary>
@@ -1670,8 +1689,8 @@ function results(){
    ${r.tries.length?`<p class="mute">Not accepted: ${r.tries.map((t,k)=>`${esc(t)} <button class="alt rp2" data-i="${i}" data-k="${k}">Should count</button>`).join(" · ")}</p>`:""}
    <div>${[...r.q.a].sort((a,b)=>b.pts-a.pts).map(a=>`<span class="chip ${rc(a.pts)}${r.hit===a?" top":""}">${esc(a.name)} · ${a.pts}</span>`).join("")}</div></details>`).join("")}
   ${G.vs?`<div class="card"><b>${total>G.vs.score?"You beat":total===G.vs.score?"You tied with":"You lost to"} ${esc(G.vs.name)}</b><p style="margin:.3em 0 0">You ${total} · ${esc(G.vs.name)} ${G.vs.score}</p></div>`:""}
-  <div class="hrow"><button class="alt" id="cram">Cram sheet</button>${USER&&!G.endless&&!G.revise&&G.ids.length&&(String(G.code).startsWith("daily-")||String(G.code).includes("!"))?`<button class="alt" id="chal">Challenge a friend</button>`:""}</div>
-  <button id="sh">Copy result</button><div class="hrow"><button class="alt" id="mr">More ways to dive</button><button class="alt" id="rf">Friends</button></div><button class="alt" id="hm">Home</button><p id="msg" role="status"></p>`;
+  </div>`;
+
   document.getElementById("sh").onclick=async()=>{
     try{ if(navigator.share) await navigator.share({text}); else {await navigator.clipboard.writeText(text);document.getElementById("msg").textContent="Copied!";} }
     catch(e){ if(e.name!=="AbortError") document.getElementById("msg").textContent=text; }
