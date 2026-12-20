@@ -543,5 +543,19 @@
   "verdict": "reject",
   "reason": "The Cauchy-Schwarz (Bunyakovsky) inequality is an advanced mathematical theorem well beyond the AQA Level 2 Certificate in Further Mathematics specification, and is not a standard type of equation or inequality covered at this level.",
   "names": []
+ },
+ {
+  "d": "2026-12-20",
+  "subject": "Economics (OCR)",
+  "q": "Name any foreign currency traded on global foreign exchange markets.",
+  "a": "lebanese pound",
+  "count": 2,
+  "verdict": "accept",
+  "reason": "The Lebanese pound is a valid national currency traded on foreign exchange (forex) markets.",
+  "names": [
+   "Lebanese Pound",
+   "Lebanese pound",
+   "LBP"
+  ]
  }
 ]
