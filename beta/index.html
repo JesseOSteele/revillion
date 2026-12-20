@@ -116,8 +116,6 @@ body.dim #dimv{opacity:1}
 #betatag{position:fixed;right:6px;top:6px;z-index:30;font:700 .65rem "Pixelify Sans",ui-monospace,monospace;background:#b9862a;color:#1d1b38;padding:3px 7px;border:2px solid #1d1b38;text-decoration:none;opacity:.92}
 #sinkans{text-transform:uppercase;letter-spacing:.04em;max-width:min(58vw,360px)}
 #sinkans.r20{color:#d3d8e0}#sinkans.r40{color:#8fd6ff}#sinkans.r60{color:#ff6b78}#sinkans.r80{color:#b58cf7}
-#sinkans.gold{color:transparent;background:linear-gradient(100deg,#f0b93a 20%,#fff8cf 40%,#f6cf5c 50%,#fff8cf 60%,#f0b93a 80%) 0 0/300% 100%,var(--card);-webkit-background-clip:text,border-box;background-clip:text,border-box;animation:bobl 1.2s steps(4) infinite,gshim 1.6s steps(8) infinite}
-@keyframes gshim{to{background-position:-300% 0,0 0}}
 #ladder{position:fixed;right:6px;top:24%;z-index:7;display:flex;flex-direction:column;gap:12px;padding:10px 8px;background:rgba(8,20,44,.86);border:2px solid #1d1b38;box-shadow:3px 3px 0 #1d1b38;pointer-events:none;font:700 .62rem/1 "Pixelify Sans",ui-monospace,monospace;animation:ladin .3s steps(3)}
 #ladder::before{content:"";position:absolute;right:13px;top:6px;bottom:6px;width:4px;background:#2a3a5c;z-index:-1}
 #ladder .rg{display:flex;align-items:center;justify-content:flex-end;gap:5px;opacity:.4;transition:opacity .15s}
@@ -131,10 +129,8 @@ body.dim #dimv{opacity:1}
 #lure i{position:absolute;left:-1px;top:6px;width:2px;height:26px;background:#2a3a5c}
 #lure b{position:absolute;left:-6px;top:-4px;width:12px;height:12px;background:#fff6c0;box-shadow:0 0 0 2px #ffe27a,0 0 18px 8px rgba(255,226,122,.65);animation:flick .9s steps(2) infinite}
 @keyframes flick{50%{box-shadow:0 0 0 2px #ffe27a,0 0 26px 12px rgba(255,226,122,.4)}}
-#glowup{position:fixed;left:0;right:0;bottom:0;height:70%;z-index:5;pointer-events:none;opacity:0;background:radial-gradient(ellipse 80% 100% at 50% 100%,rgba(255,210,100,.8),rgba(255,180,50,.3) 45%,rgba(255,170,40,0) 75%)}
 .bub{position:fixed;z-index:6;width:7px;height:7px;box-sizing:border-box;border:2px solid #d6f6ff;pointer-events:none;animation:bubup 1.4s steps(10) forwards}
 @keyframes bubup{from{transform:translate(0,0);opacity:.95}to{transform:translate(var(--dx,0),-90px);opacity:0}}
-@media (prefers-reduced-motion:reduce){#sinkans.gold{animation:none}}
 
 @media (prefers-reduced-motion:reduce){#sinkans{animation:none}}#app>*{transition:opacity .3s}
 body.off main{padding-top:calc(58px + env(safe-area-inset-top))}
@@ -483,12 +479,58 @@ function drawSub(x,y,t,lv){          // x,y = top-left of the 24x11 body
   sprite(SUBROWS,subPal(),x,y);
   R("#8a8fb5",x-3,y+5+prop,3,2);R("#c3c8e6",x-4,y+4-prop*2,1,2+prop*3);   // spinning propeller
 }
+/* ---------- The trench wall (the abyss): a layered cliff creeps in from 1,700 m with glowing veins, lamp sponges, gold crystals near the seabed and a dumbo octopus ---------- */
+const TRP=["#2a1f52","#33266a","#211846","#3b2c78","#2d2058"],TRV=["#3ff0e0","#ff4fd8","#7a8bff"],TRL=["#ffe27a","#7af6ff","#ff7ad9"];
+function dumbo(x,y,t){const f=Math.sin(t*5)>0?1:0;
+  cx.globalAlpha=.1;disc(x+8,y+6,18,"#ffb3d0");cx.globalAlpha=.1;disc(x+8,y+6,11,"#ffb3d0");cx.globalAlpha=1;
+  R("#f4cddc",x+4,y,8,2);R("#f4cddc",x+2,y+2,12,7);R("#fff0f6",x+4,y+1,5,2);
+  R("#ffb3d0",x-3,y+3-f,5,4);R("#ffb3d0",x+14,y+3-f,5,4);R("#ff8fbf",x-2,y+4-f,3,2);R("#ff8fbf",x+15,y+4-f,3,2);
+  R("#1a1030",x+4,y+4,2,2);R("#1a1030",x+10,y+4,2,2);
+  R("#e8b0c8",x+2,y+9,12,3);R("#d99ab8",x+3,y+11,10,1);
+  for(let i=0;i<5;i++)R("#e8b0c8",x+3+i*2,y+12,1,3+((t*4+i)%2|0));}
+function drawTrench(t){
+  if(SEAD<1900)return;
+  const top=25+SEAD*((0-SEAA)/(H*SEAF)+cur),bot=25+SEAD*((H-SEAA)/(H*SEAF)+cur),curM=cur*SEAD;
+  if(bot<1660)return;
+  const k0=Math.max(1665,Math.floor(top)-2),k1=Math.min(SEAD+40,Math.ceil(bot)+2),hh=Math.max(1,Math.round(H/500+.6)),fin=SEAD<9e5;
+  const grow=m=>Math.max(0,Math.min(1,(m-1650)/450));
+  const edge=m=>Math.round(W-(W*.34+9*Math.sin(m*.045+1.3)+5*Math.sin(m*.11+.4)+2.5*Math.sin(m*.27+2.1)+(((Math.floor(m/23)*7)%5)-2)*1.5)*grow(m));
+  // warm gold glow gathering near the seabed (behind the wall)
+  if(fin){const gf=Math.max(0,Math.min(1,(curM-(SEAD-520))/520));if(gf>0){for(let b=0;b<6;b++){cx.globalAlpha=gf*.07;R("#f3c24f",0,H-(b+1)*H*.09,W,(b+1)*H*.09);}cx.globalAlpha=1;}}
+  // the rock, one world metre at a time so the texture stays glued to the cliff as you sink
+  for(let k=k0;k<=k1;k++){
+    const y=Yw(k);if(y<-3||y>H+3)continue;
+    const xl=edge(k),wv=k+9*Math.sin(k*.07),li=Math.floor(wv/13),fr=wv/13-li;
+    R(fr<.12?"#5b49a3":fr>.86?"#120c2a":TRP[(rand(li)*5)|0],xl,y,W-xl,hh);
+    R("#7a66c8",xl,y,1,hh);R("#4a3a86",xl+1,y,2,hh);
+    cx.globalAlpha=.35;R("#04020c",xl-9,y,9,hh);cx.globalAlpha=1;
+    const s=rand(k*1.37);if(s<.4)R(s<.2?"#150f30":"#4a3b8a",xl+3+(((s*977)%Math.max(1,W-xl-4))|0),y,1,hh);
+    for(let j=0;j<3;j++){if(((Math.floor(k/(38+j*17))+j*3)%4)!==0)continue;const vx=xl+7+j*11+Math.round(3*Math.sin(k*.15+j*2));if(vx>=W-1)continue;
+      const p=.55+.35*Math.sin(t*2+k*.05+j);cx.globalAlpha=p*.3;R(TRV[j],vx-1,y,3,hh);cx.globalAlpha=p;R(TRV[j],vx,y,1,hh);cx.globalAlpha=1;}
+  }
+  // lamp sponges growing off the wall
+  for(let q=Math.floor(k0/58);q<=Math.floor(k1/58);q++){
+    const r=rand(q*5.1+2),m=q*58+r*40;if(m<1750||r>.6)continue;const y=Yw(m);if(y<-14||y>H+14)continue;
+    const xl=edge(m),p=.6+.4*Math.sin(t*2.2+q),c=TRL[q%3];
+    R("#4b3a86",xl-9,y,9,2);R("#3b2c70",xl-9,y+2,8,1);R("#4b3a86",xl-11,y-2,2,3);
+    cx.globalAlpha=.16*p;disc(xl-12,y,5,c);cx.globalAlpha=1;R(c,xl-13,y-1,3,3);R("#ffffff",xl-12,y,1,1);}
+  // gold crystals near the seabed
+  if(fin)for(let q=Math.floor(Math.max(k0,SEAD-700)/31);q<=Math.floor(k1/31);q++){
+    const r=rand(q*3.7+9),m=q*31+r*20;if(m>SEAD-20||m<SEAD-700||r>.65)continue;const y=Yw(m);if(y<-14||y>H+14)continue;
+    const xl=edge(m)+2,h=7+((r*14)|0),p=.7+.3*Math.sin(t*3+q);
+    cx.globalAlpha=.18*p;disc(xl,y-h/2,9,"#f3c24f");cx.globalAlpha=1;
+    R("#c9922a",xl-4,y-h+2,4,h);R("#f3c24f",xl-3,y-h,3,h);R("#fff0b0",xl-3,y-h,1,Math.max(3,h/2));R("#c9922a",xl+1,y-h*.6,3,h*.6);R("#f3c24f",xl+2,y-h*.6-1,2,h*.6);R("#fff0b0",xl+2,y-h*.6-1,1,3);}
+  // a dumbo octopus drifts in the open water now and then
+  for(let q=Math.floor((k0-215)/430);q<=Math.floor((k1-215)/430);q++){const m0=q*430+215;if(m0<1900)continue;const y=Yw(m0);if(y<-20||y>H+20)continue;
+    dumbo(Math.round(W*.2+rand(q+4)*W*.16+Math.sin(t*.6+q*2)*7),Math.round(y+Math.sin(t*.9+q)*3),t);}
+}
 function drawSea(ms,t){
   SEAA=(rocketY===undefined?H*.62:rocketY+5);
   const curM=cur*SEAD, sy=Yw(0), vis=y=>y>-45&&y<H+45;
   const hr=window.FORCE_HOUR??(new Date().getHours()+new Date().getMinutes()/60),dl=Math.max(0,Math.min(1,(Math.cos((hr-13)/24*Math.PI*2)+.25)*1.6)),nt=1-dl;NT=nt;
   // water: bright aqua at the top fading through blue to near-black, with a colour for every zone
   {const bands=34;for(let i=0;i<bands;i++){const m=25+SEAD*(((i+.5)/bands*H-SEAA)/(H*SEAF)+cur);R(seaCol(Math.max(0,m)),0,i*H/bands,W,H/bands+1);}}
+  drawTrench(t);
   // sky, pixel clouds, a fishing boat and gulls
   if(sy>0){
     for(let i=0;i<10;i++)R(blend(mix("#0b1340","#6fc3f5",dl),mix("#33307a","#c4e8fc",dl),i/9),0,i*sy/10,W,sy/10+1);
@@ -1425,7 +1467,7 @@ function start(code,mine,endless){
     const nf=FRESH.qs.length, fresh=shuffle(code,nf).filter(i=>pool.includes(i)).slice(0,ROUNDS), order=[...fresh];
     const paper=sk||"m";                                   // top up with the day's seeded built-in questions
     for(const i of shuffle(code)){if(order.length>=ROUNDS)break;if(subjOK(paper,i))order.push(nf+i);}
-    G={code,qs:FRESH.qs.concat(Q),ids:order,n:0,res:[],log:[]};document.getElementById("scene").classList.remove("reveal");return ask();
+    G={code,qs:FRESH.qs.concat(Q),ids:order,n:0,res:[],log:[]};document.getElementById("scene").classList.remove("reveal","home");return ask();
   }
   document.getElementById("scene").classList.remove("home");
   if(code.includes("!")){ // exact question list shared by a friend
@@ -1492,15 +1534,15 @@ function ask(){
 /* ---------- Sinking answer: per-rank effects, the swimmer follows it, and a rank ladder shows the ranks as you pass them ---------- */
 function sinkFx(lab,idx,ms){
   const names=THEME==="sea"?FISHR:SPACER,RC=["r0","r20","r40","r60","r80","r100"];
-  const cfg=[{},{drift:6,sway:16,per:1700},{drift:36},{drift:60},{drift:90},{drift:120}][idx]||{};
+  const cfg=Object.assign({},[{},{drift:28,sway:16,per:1700},{drift:110},{drift:170},{drift:230},{drift:260}][idx]);
+  cfg.drift=Math.min(cfg.drift||0,Math.max(0,innerHeight-(parseFloat(lab.style.top)||0)-lab.offsetHeight-70));
   const extras=[],add=el=>{document.body.appendChild(el);extras.push(el);return el;},mk=(tag,id)=>{const e=document.createElement(tag);if(id)e.id=id;return e;};
   const t0=performance.now();let raf=0,bubT=0;
   const lad=add(mk("div","ladder"));
   lad.innerHTML=[1,2,3,4,5].map(i=>`<div class="rg ${RC[i]}"><span>${esc(names[i][0]).toUpperCase()}</span><b></b></div>`).join("");
   const rungs=[...lad.children];
-  let dark=null,lure=null,glow=null;
+  let dark=null,lure=null;
   if(idx===4){dark=add(mk("div","abyssv"));lure=add(mk("div","lure"));lure.innerHTML="<i></i><b></b>";}   // Deep cut: the dark closes in and a lure glows, like an anglerfish
-  if(idx===5){glow=add(mk("div","glowup"));lab.classList.add("gold");}                                  // a 100: gold shimmer and light rising from the seabed
   const frame=now=>{
     const e=now-t0,p=Math.min(1,e/ms),ease=1-Math.pow(1-p,2);
     const x=cfg.sway?Math.sin(e/cfg.per*Math.PI*2)*cfg.sway:0;
@@ -1509,7 +1551,6 @@ function sinkFx(lab,idx,ms){
     const r=lab.getBoundingClientRect(),mx=r.left+r.width/2,my=r.top+r.height/2;
     if(dark){const o=Math.min(1,e/500);dark.style.setProperty("--x",mx+"px");dark.style.setProperty("--y",my+"px");dark.style.setProperty("--rx",(r.width/2+130)+"px");dark.style.setProperty("--ry",(r.height/2+90)+"px");dark.style.opacity=o;
       lure.style.left=mx+"px";lure.style.top=(r.top-36)+"px";lure.style.opacity=o;}
-    if(glow)glow.style.opacity=(.25+.75*p).toFixed(2);
     if(idx===2&&now-bubT>150){bubT=now;const b=document.createElement("i");b.className="bub";b.style.left=(r.left+6+Math.random()*Math.max(1,r.width-12))+"px";b.style.top=(r.top+r.height*.3+Math.random()*r.height*.4)+"px";b.style.setProperty("--dx",(Math.random()*16-8).toFixed(0)+"px");b.addEventListener("animationend",()=>b.remove());document.body.appendChild(b);}
     raf=requestAnimationFrame(frame);};
   SUBFOLLOW={el:lab};raf=requestAnimationFrame(frame);
