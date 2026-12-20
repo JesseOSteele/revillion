@@ -557,5 +557,19 @@
    "Lebanese pound",
    "LBP"
   ]
+ },
+ {
+  "d": "2026-12-20",
+  "subject": "Geography",
+  "q": "Name any sovereign country located in Asia.",
+  "a": "laos",
+  "count": 1,
+  "verdict": "accept",
+  "reason": "Laos (officially the Lao People's Democratic Republic) is a sovereign country located in Southeast Asia.",
+  "names": [
+   "Laos",
+   "Lao People's Democratic Republic",
+   "Lao PDR"
+  ]
  }
 ]

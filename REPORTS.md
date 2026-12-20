@@ -142,3 +142,9 @@
 - **ACCEPT** · Economics (OCR) · "Name any foreign currency traded on global foreign exchange markets." → **lebanese pound** (reported 2x)  
   The Lebanese pound is a valid national currency traded on foreign exchange (forex) markets.  
   Add: Lebanese Pound, Lebanese pound, LBP
+
+## 2026-12-20
+
+- **ACCEPT** · Geography · "Name any sovereign country located in Asia." → **laos** (reported 1x)  
+  Laos (officially the Lao People's Democratic Republic) is a sovereign country located in Southeast Asia.  
+  Add: Laos, Lao People's Democratic Republic, Lao PDR
