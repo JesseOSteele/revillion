@@ -98,6 +98,21 @@ body.asking #app{padding-bottom:104px}
 .fact{position:absolute;right:46px;top:0;max-width:44vw;text-align:right;font:600 .74rem/1.25 system-ui,sans-serif;color:#fff;opacity:.72;text-shadow:1px 1px 0 #0a1a33;padding-right:8px;border-right:2px solid rgba(255,255,255,.55);display:none}
 .hrow{display:flex;gap:10px}.hrow button{flex:1;padding:14px 8px}
 body.sea #day{font-size:1.5rem;padding:22px 18px;letter-spacing:.06em}
+.kh{text-align:center;padding-top:7vh;position:relative;z-index:3}
+.kt{font:700 clamp(2.6rem,13vw,4.6rem)/1 "Pixelify Sans",ui-monospace,monospace;letter-spacing:.06em;margin:0;color:#fff;text-shadow:-3px 0 #ff4d5e,3px 0 #2fd8ff,0 5px 0 #0a1a33}
+.ks{margin-top:10px;font:700 .95rem ui-monospace,monospace;letter-spacing:.42em;color:#2fd8ff;text-shadow:1px 1px 0 #0a1a33}
+.kg{margin-top:12px;font:.72rem ui-monospace,monospace;letter-spacing:.06em;color:#c9d6ea;text-shadow:1px 1px 0 #0a1a33}
+.kp{position:fixed;left:0;right:0;bottom:0;z-index:6;background:#0a1a33;border-top:3px solid #2f9bff;padding:10px 16px 14px;display:flex;flex-direction:column;align-items:center;gap:8px}
+.kp>*{width:min(560px,100%)}
+.kmute{margin:0;text-align:center;font:.72rem ui-monospace,monospace;color:#8fb0d8;background:none!important;padding:0!important}
+.khow{width:min(560px,100%)!important;text-align:left;background:none!important;border:0!important;box-shadow:none!important;color:#8fb0d8!important;font:700 .72rem ui-monospace,monospace!important;letter-spacing:.12em;padding:2px 0!important;margin:0!important}
+.kp #day{display:flex;align-items:center;justify-content:center;gap:12px;background:#0c2040;color:#7df0ff;border:3px solid #2fd8ff;box-shadow:0 0 14px #2fd8ff88,inset 0 0 10px #2fd8ff33;font:700 1.25rem "Pixelify Sans",ui-monospace,monospace;letter-spacing:.14em;padding:16px 12px;margin:0}
+.kp #day:active{transform:translateY(2px)}
+.kfoot{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.kno{font:700 .72rem ui-monospace,monospace;letter-spacing:.1em;color:#8fb0d8}
+.kbtns{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.kbtns button{width:auto!important;margin:0!important;padding:6px 10px!important;font:700 .66rem ui-monospace,monospace!important;letter-spacing:.08em;box-shadow:none!important;border:2px solid #2f9bff!important;background:#0c2040!important;color:#9fd2ff!important}
+
 #dimv{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:0;transition:opacity .6s;background:radial-gradient(ellipse at 50% 42%,rgba(3,12,32,.3) 0,rgba(3,12,32,.78) 100%)}
 body.dim #dimv{opacity:1}
 #rv{text-align:center}#app>#nx{position:fixed;left:50%;transform:translateX(-50%);bottom:14px;width:min(560px,calc(100% - 32px));margin:0;z-index:6;box-shadow:0 0 0 3px #08183a}
@@ -1346,8 +1361,12 @@ function showHelp(){const d=document.createElement("div");d.id="help";d.setAttri
 function home(mode){const more=mode==="more";
   PP=null;clearInterval(timer); fly(0); document.getElementById("scene").classList.add("home");
   const code=new URLSearchParams(location.search).get("game");
-  app.innerHTML=`<img class="logo" id="logo" alt=""><div class="wm"><span class="tag">SYS.DIVE <i>●</i> <b id="onl">ONLINE</b></span><h1>Revillion</h1><p>&gt; GCSE revision · 11 subjects</p></div>
-  ${code?`<button id="ch">Play your friend's challenge</button>`:""}
+  const SHR=`<svg class="kshr" viewBox="0 0 12 10" width="30" height="25" shape-rendering="crispEdges" aria-hidden="true"><path fill="#ff4d5e" d="M5 0h3v1h1v1h1v2H9v1h1v1H9v1H7v1H4V8H3V7H2V5h1V3h1V1h1z"/><path fill="#fff" d="M4 3h1v1H4z"/><path fill="#a8283a" d="M1 4h1v1H1zM0 3h1v1H0z"/></svg>`;
+  const dno=Math.max(1,Math.floor((Date.parse(today()+"T00:00:00Z")-Date.parse("2026-12-01T00:00:00Z"))/864e5)+1);
+  const head=more?`<img class="logo" id="logo" alt=""><div class="wm"><span class="tag">SYS.DIVE <i>●</i> <b id="onl">ONLINE</b></span><h1>Revillion</h1><p>&gt; GCSE revision · 11 subjects</p></div>`
+  :`<div class="kh"><h1 class="kt" data-t="REVILLION">REVILLION</h1><div class="ks">THE DAILY ${THEME==="sea"?"DIVE":"FLIGHT"}</div><div class="kg">GCSE revision · 11 subjects · rarer answers sink deeper</div><span class="tag" style="display:none"><b id="onl"></b></span></div>`;
+  app.innerHTML=`${head}
+  ${code?`<button id="ch" style="position:relative;z-index:7">Play your friend's challenge</button>`:""}
   ${more?`<div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><h2 style="margin:.2em 0">More ways to dive</h2><button type="button" class="qm" id="qall" aria-label="What does each one do?" style="position:static;transform:none;flex:none">?</button></div>
   ${mw("rnd","Free "+(THEME==="sea"?"dive":"flight"))}
   ${mw("smart","Smart dive")}
@@ -1360,12 +1379,12 @@ function home(mode){const more=mode==="more";
   ${mw("arc","Archive")}
   ${mw("frs","Friends"+(REQN?" ("+REQN+")":""))}
   <button id="hmb">Back</button>`
-  :`<button id="day">Daily ${THEME==="sea"?"dive":"flight"}</button>
-  <button id="party" class="alt">${CREW()}</button>
-  <button id="setb" class="alt">Account &amp; settings${REQN?" ("+REQN+")":""}</button>
-  <button id="moreb" class="alt">More ways to dive</button>
-  <p class="mute" style="text-align:center">Subjects: ${esc(subjSummary())} · best ${store.get()} / 700</p>`}`;
-  netTag();const lg=document.getElementById("logo");if(HOMELOGO)lg.src=HOMELOGO;else lg.remove();
+  :`<div class="kp"><p class="kmute">Subjects: ${esc(subjSummary())} · best ${store.get()} / 700</p>
+  <button type="button" id="how" class="khow">▸ HOW TO PLAY</button>
+  <button id="day">▼ DAILY ${THEME==="sea"?"DIVE":"FLIGHT"} ▼ ${SHR}</button>
+  <div class="kfoot"><span class="kno">DIVE #${dno}</span><span class="kbtns"><button id="party" class="alt">${CREW().toUpperCase()}</button><button id="moreb" class="alt">MORE WAYS ∞</button><button id="setb" class="alt">ACCOUNT${REQN?" ("+REQN+")":""}</button></span></div></div>`}`;
+  netTag();const lg=document.getElementById("logo");if(lg){if(HOMELOGO)lg.src=HOMELOGO;else lg.remove();}
+  {const hb=document.getElementById("how");if(hb)hb.onclick=()=>showHelp();}
   const $m=id=>document.getElementById(id)||{};const go=(c,mine,en)=>start(c,mine,en);
   let pick=lsGet("rvSubj")||"m"; {const ps=parseSel(pick);pick=encSel(ps.sel,ps.tsel);}
   const p=()=>{const ps=parseSel(lsGet("rvSubj")||"m");return encSel(ps.sel,ps.tsel);};
