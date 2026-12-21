@@ -67,6 +67,18 @@ service cloud.firestore {
       allow update, delete: if false;
     }
 
+    // Question ideas and dive ratings from the end screen: anyone can send one, nobody can read or change them from the game
+    match /ideas/{id} {
+      allow create: if request.resource.data.keys().hasOnly(['t','ts'])
+                    && request.resource.data.t is string && request.resource.data.t.size() > 0 && request.resource.data.t.size() <= 90;
+      allow read, update, delete: if false;
+    }
+    match /ratings/{id} {
+      allow create: if request.resource.data.keys().hasOnly(['day','r','ts'])
+                    && request.resource.data.r is int && request.resource.data.r >= 1 && request.resource.data.r <= 5;
+      allow read, update, delete: if false;
+    }
+
     // Anonymous answer counts used to work out rarity
     match /stats/{id} {
       allow read: if true;

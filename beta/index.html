@@ -137,6 +137,15 @@ body.asking #app{padding-bottom:104px}
 .kr details.rv{background:none;border:0;border-bottom:1px solid #8fb0d822;padding:8px 0}.kr details.rv summary{display:flex;gap:10px;align-items:baseline;cursor:pointer}
 .kr details.rv summary>span:first-child{order:2;margin-left:auto}
 .kr .card{background:none;border:0;border-top:1px solid #8fb0d833;box-shadow:none;padding:14px 0;font-size:.74rem}.kr .card b{font-size:.62rem;letter-spacing:.16em;color:#2fd8ff;text-transform:uppercase}.kr .card p{font-size:.74rem;margin:.5em 0}
+.kridea{display:flex;gap:8px;margin:0}.kridea input{flex:1;min-width:0;border-radius:0;background:#0a1228;border:0;border-bottom:2px solid #2f9bff55;color:#fff;font:.74rem "Space Mono",monospace;padding:10px 6px}.kr .kridea button{width:auto;margin:0;padding:10px 14px;font-size:.62rem;background:none;color:#8fb0d8;box-shadow:none}
+.krrate{display:flex;gap:8px}.kr .krrate button{width:44px;margin:0;padding:10px 0;font-size:.8rem;background:#0b1c3a;color:#cfe3ff;border:2px solid #1c3563;box-shadow:none}.kr .krrate button.on{border-color:#4de0ff;color:#4de0ff}
+body.sea .kr .krp{background:#ff5c8a!important;color:#0a1a33!important}body.sea .kr .krk{background:#4de0ff!important;color:#0a1a33!important}
+body.sea .kr .krsm button,body.sea .kr .krrate button{background:#0b1c3a!important;color:#cfe3ff!important;border:2px solid #1c3563!important;box-shadow:none!important;font-size:.66rem!important}
+body.sea .kr .krrate button{font-size:.8rem!important}body.sea .kr .krrate button.on{border-color:#4de0ff!important;color:#4de0ff!important}
+body.sea .kr .kridea button{background:none!important;color:#8fb0d8!important;box-shadow:none!important;border:0!important;font-size:.62rem!important}
+body.sea .kp #day{background:#0c2040!important;color:#7df0ff!important;border:3px solid #2fd8ff!important;box-shadow:0 0 14px #2fd8ff88,inset 0 0 10px #2fd8ff33!important}
+body.sea .kbtns button{background:#0c2040!important;color:#9fd2ff!important;border:2px solid #2f9bff!important}
+body.sea .khow{background:none!important;border:0!important;color:#8fb0d8!important;box-shadow:none!important}
 .krc svg text{font:6px "Space Mono",monospace;fill:#5d7ba5}
 body.sea #day{font-size:1.5rem;padding:22px 18px;letter-spacing:.06em}
 body.sea button:not(.qm):not(.tog):not(.mbtn):not(.cald):not(.sub):not(.swcard):not(.pcard):not(.excard):not(.tcard){border-radius:0;font-family:"Space Mono",ui-monospace,monospace;font-weight:700;letter-spacing:.12em;text-transform:uppercase;font-size:.9rem;background:#ff5c8a;color:#0a1a33;border:0;box-shadow:0 0 0 3px #06122a}
@@ -1718,7 +1727,12 @@ function results(){
   <div class="krsm"><button id="cram">CRAM SHEET</button>${USER&&!G.endless&&!G.revise&&G.ids.length&&(String(G.code).startsWith("daily-")||String(G.code).includes("!"))?`<button id="chal">CHALLENGE</button>`:""}<button id="rf">FRIENDS</button><button id="hm">HOME</button></div><p id="msg" role="status"></p>
   ${(altitude(),"")}
   ${pileN?`<div class="card">Revision pile: <b>${pileN}</b> question${pileN>1?"s":""} waiting. Get one right in a revise dive and it leaves the pile.<button id="rvp" class="alt">Revise your pile</button></div>`:G.revise?`<div class="card"><b>Pile cleared.</b> Every question you revised is out of the pile.</div>`:""}
-  <p class="krf">STREAK ${streakNow()} · BEST ${store.get()} · NEXT DIVE IN <b id="nxt">…</b></p>${GAP}
+  <div class="krt">LOGBOOK</div><p class="krf" style="margin-top:0">STREAK <b>${streakNow()}</b> · PLAYED <b>${daysPlayed()}</b> · AVG <b>${(()=>{try{const L=JSON.parse(localStorage.rvLog||"[]");return L.length?Math.round(L.reduce((a,b)=>a+b,0)/L.length):"-";}catch{return"-";}})()}</b> · BEST <b>${store.get()}</b></p><p class="krf" style="margin-top:6px">NEXT DIVE IN <b id="nxt">…</b></p>
+  <p class="krf">FOUND A BUG? LOST AN UNLOCK? <a href="https://github.com/JesseOSteele/revillion/issues" target="_blank" rel="noopener" style="color:#cfe3ff">REPORT IT</a></p>
+  <div class="krt">GOT AN IDEA FOR A QUESTION? TELL US WHAT TO ASK</div>
+  <form id="idf" class="kridea"><input id="idi" maxlength="90" placeholder="name a type of cloud…" autocomplete="off"><button type="submit">SUBMIT</button></form><p class="krf" id="idm" style="margin:6px 0 0"></p>
+  <div class="krt">HOW WAS THAT DIVE? 1 = MEH · 5 = GREAT</div>
+  <div class="krrate">${[1,2,3,4,5].map(n=>`<button type="button" data-r="${n}">${n}</button>`).join("")}</div><p class="krf" id="rtm" style="margin:6px 0 0"></p>${GAP}
   ${weak.length?`<div class="card"><b>Revise these</b>${weak.map(q=>`<p>${q.t}: ${esc(q.p)}</p>`).join("")}</div>`:""}
   <div class="card"><b>Your answers</b><small> · tap to see every accepted answer</small></div>
   ${(G.log||[]).map((r,i)=>`<details class="rv"><summary><span class="${rc(r.hit?r.hit.pts:0)}">${r.hit?"+"+r.hit.pts:"0"}</span> ${esc(r.q.p)}</summary>
@@ -1732,6 +1746,9 @@ function results(){
     try{ if(navigator.share) await navigator.share({text}); else {await navigator.clipboard.writeText(text);document.getElementById("msg").textContent="Copied!";} }
     catch(e){ if(e.name!=="AbortError") document.getElementById("msg").textContent=text; }
   };
+  {const f=document.getElementById("idf"),m=document.getElementById("idm");f.onsubmit=async e=>{e.preventDefault();const t=document.getElementById("idi").value.trim().slice(0,90);if(!t)return;m.textContent="SENDING…";
+     try{await loadFB();await FB.addDoc(FB.collection(FB.db,"ideas"),{t,ts:Date.now()});m.textContent="SENT, THANKS!";document.getElementById("idi").value="";}catch{m.textContent="COULDN'T SEND RIGHT NOW";}};}
+  document.querySelectorAll(".krrate button").forEach(b=>b.onclick=async()=>{const r=+b.dataset.r;document.querySelectorAll(".krrate button").forEach(x=>x.classList.toggle("on",x===b));const m=document.getElementById("rtm");try{await loadFB();await FB.addDoc(FB.collection(FB.db,"ratings"),{day:dayNum(),r,ts:Date.now()});m.textContent="THANKS!";}catch{m.textContent="THANKS! (COULDN'T SEND)";}});
   document.getElementById("hm").onclick=()=>home();document.getElementById("mr").onclick=()=>home("more");document.getElementById("rf").onclick=()=>USER?friendsScreen():openSet();
   {const rv=document.getElementById("rvp");if(rv)rv.onclick=startRevise;}
   {const cr=document.getElementById("cram");if(cr)cr.onclick=()=>{
@@ -2105,6 +2122,7 @@ function subjSummary(){const ps=parseSel(lsGet("rvSubj")||"m"),n=[...ps.sel];ret
 function saveSubj(v){if(FB&&USER){if(ACCT)ACCT.subjects=v;try{return FB.setDoc(FB.doc(FB.db,"users",USER.uid),{subjects:v},{merge:true}).then(()=>true).catch(()=>false);}catch{return Promise.resolve(false);}}return Promise.resolve(null);}
 function recordRun(total,n){
   const s=streakGet(), d=dayNum();
+  try{if(!G.revise&&!G.endless&&n===ROUNDS){const L=JSON.parse(localStorage.rvLog||"[]");L.push(total);localStorage.rvLog=JSON.stringify(L.slice(-200));}}catch{}
   try{const dd=daysGet();if(!dd.includes(d)){dd.push(d);localStorage.rvDays=JSON.stringify(dd.slice(-400));}}catch{}
   if(s.day!==d){const g=s.day?d-s.day:99;let keep=g===1;
     if(g===2&&USER&&(s.f||0)>0){s.f--;keep=true;toast("Streak freeze used: your "+(s.n||0)+"-day streak is safe");}
