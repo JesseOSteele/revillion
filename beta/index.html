@@ -139,6 +139,15 @@ body.asking #app{padding-bottom:104px}
 .kr .card{background:none;border:0;border-top:1px solid #8fb0d833;box-shadow:none;padding:14px 0;font-size:.74rem}.kr .card b{font-size:.62rem;letter-spacing:.16em;color:#2fd8ff;text-transform:uppercase}.kr .card p{font-size:.74rem;margin:.5em 0}
 .krc svg text{font:6px "Space Mono",monospace;fill:#5d7ba5}
 body.sea #day{font-size:1.5rem;padding:22px 18px;letter-spacing:.06em}
+body.sea button:not(.qm):not(.tog):not(.mbtn):not(.cald):not(.sub):not(.swcard):not(.pcard):not(.excard):not(.tcard){border-radius:0;font-family:"Space Mono",ui-monospace,monospace;font-weight:700;letter-spacing:.12em;text-transform:uppercase;font-size:.9rem;background:#ff5c8a;color:#0a1a33;border:0;box-shadow:0 0 0 3px #06122a}
+body.sea button.alt:not(.qm):not(.tog):not(.mbtn):not(.cald):not(.sub):not(.swcard):not(.pcard):not(.excard):not(.tcard){background:#0b1c3a;color:#cfe3ff;border:2px solid #1c3563;box-shadow:none}
+body.sea button:disabled{opacity:.45}
+body.sea .sub,body.sea .mbtn{border-radius:0;font-family:"Space Mono",ui-monospace,monospace;font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:.78rem}
+body.rm *,body.rm *:before,body.rm *:after{animation:none!important;transition:none!important}
+body.cb .r20,body.cb #sinkans.r20{color:#f2f2f2}body.cb .r40,body.cb #sinkans.r40{color:#56b4e9}body.cb .r60,body.cb #sinkans.r60{color:#e69f00}body.cb .r80,body.cb #sinkans.r80{color:#cc79a7}body.cb .r100{color:#f0e442}
+body.cb .chip.r20{border-left-color:#f2f2f2}body.cb .chip.r40{border-left-color:#56b4e9}body.cb .chip.r60{border-left-color:#e69f00}body.cb .chip.r80{border-left-color:#cc79a7}body.cb .chip.r100{border-left-color:#f0e442}
+#set .acct h3,.acl{margin:0}
+#set #acct .card{background:none;border:0;border-top:0;box-shadow:none;padding:0}
 .kh{text-align:center;padding-top:7vh;position:relative;z-index:3}
 .kt{font:700 clamp(2.6rem,13vw,4.6rem)/1 "Pixelify Sans",ui-monospace,monospace;letter-spacing:.06em;margin:0;color:#fff;text-shadow:-3px 0 #ff4d5e,3px 0 #2fd8ff,0 5px 0 #0a1a33}
 .ks{margin-top:10px;font:700 .95rem ui-monospace,monospace;letter-spacing:.42em;color:#2fd8ff;text-shadow:1px 1px 0 #0a1a33}
@@ -1580,8 +1589,8 @@ function ask(){
   document.getElementById("f").onsubmit=e=>{e.preventDefault();if(Date.now()<t0)return;if(Date.now()>=end)return finish(null);const raw=inp.value;try{secretText(raw);}catch{}
     if(pend&&inp.value.trim()===pend.val){G.typed=pend.raw;return finish(pend.h);}
     pend=null;const h=match(q,raw),fz=lastFuzzy;
-    if(h&&fz){const typed=raw.trim();inp.value=h.name;pend={raw:typed,val:h.name,h};const ac=document.getElementById("ac");ac.innerHTML=`<em class="cf">${esc(typed)} &gt; <b>${esc(h.name)}</b> · press Enter again</em>`;inp.focus();try{inp.setSelectionRange(h.name.length,h.name.length);}catch{}}else if(h){G.typed="";finish(h);}else{const m=document.getElementById("msg"),tx=inp.value.trim();if(tx&&!G.tries.includes(tx))G.tries.push(tx);m.innerHTML=`Not on the list. Try another! <button type="button" class="alt" id="rp" style="width:auto;padding:4px 10px;margin:6px 0 0;font-size:.9rem">My answer should count</button>`;
-      document.getElementById("rp").onclick=async()=>{const b=document.getElementById("rp");b.disabled=true;b.textContent="Sending…";b.textContent=await reportAnswer(q,tx);};inp.select();}};
+    if(h&&fz&&PF("corr",true)){const typed=raw.trim();inp.value=h.name;pend={raw:typed,val:h.name,h};const ac=document.getElementById("ac");ac.innerHTML=`<em class="cf">${esc(typed)} &gt; <b>${esc(h.name)}</b> · press Enter again</em>`;inp.focus();try{inp.setSelectionRange(h.name.length,h.name.length);}catch{}}else if(h){G.typed=fz?raw.trim():"";finish(h);}else{const m=document.getElementById("msg"),tx=inp.value.trim();if(tx&&!G.tries.includes(tx))G.tries.push(tx);m.innerHTML=`Not on the list. Try another! <button type="button" class="alt" id="rp" style="width:auto;padding:4px 10px;margin:6px 0 0;font-size:.9rem">My answer should count</button>`;
+      document.getElementById("rp").onclick=async()=>{const b=document.getElementById("rp");b.disabled=true;b.textContent="Sending…";b.textContent=await reportAnswer(q,tx);};if(PF("clr",false)){inp.value="";document.getElementById("ac").innerHTML="";document.getElementById("go").disabled=true;}else inp.select();}};
   document.getElementById("skip").onclick=()=>finish(null);
   {const lh=document.getElementById("lh"),lw=document.getElementById("lw");
    if(lh)lh.onclick=()=>{if(!G.life.h||done||Date.now()<t0)return;G.life.h--;hinted=true;const c=q.a.filter(a=>a.pts>=30&&a.pts<=70),pool=c.length?c:q.a,a=pool[Math.floor(Math.random()*pool.length)],L=a.name.replace(/[^A-Za-z0-9]/g,"").length;
@@ -2301,10 +2310,19 @@ async function goOffline(){
 }
 async function stopOffline(){try{(await navigator.serviceWorker.getRegistrations()).forEach(g=>g.unregister());(await caches.keys()).forEach(k=>caches.delete(k));}catch{}lsSet("rvOffline","");if(document.getElementById("set"))fillSet();}
 if(canOffline()&&lsGet("rvOffline")==="1")navigator.serviceWorker.register("sw.js").then(g=>g.update()).catch(()=>{});
+const PF=(k,d)=>{try{const v=localStorage["rvp_"+k];return v===undefined?d:v==="1";}catch{return d;}};
+const PFset=(k,v)=>{try{localStorage["rvp_"+k]=v?"1":"0";}catch{}applyPrefs();};
+function applyPrefs(){document.body.classList.toggle("rm",PF("rm",false));document.body.classList.toggle("cb",PF("cb",false));}
+applyPrefs();
+const TG=(id,l,d,on)=>`<div class="trow"><div><b>${l}</b><small>${d}</small></div><button type="button" id="${id}" class="tog${on?" on":""}" aria-pressed="${on}">${on?"ON":"OFF"}</button></div>`;
 function fillSet(){
   const d=document.getElementById("set");if(!d)return;
   d.innerHTML=`<div class="card"><div class="row"><b>Settings</b><button class="alt x" id="sx" aria-label="Close settings">Close</button></div>
   <div class="trow"><div><b>Sound</b><small>Effects and music while you dive.</small></div><button id="ssnd" class="tog${muted?"":" on"}" aria-pressed="${!muted}">${muted?"OFF":"ON"}</button></div>
+  ${TG("pcb","Colourblind mode","Brighter text and more separated tier colours.",PF("cb",false))}
+  ${TG("prm","Reduced motion","Lighter graphics and fewer background animations.",PF("rm",false))}
+  ${TG("pcr","Answer corrections","Preview corrected answers before scoring. Off accepts them immediately.",PF("corr",true))}
+  ${TG("pcl","Clear rejected entries","Empty the answer box after a failed attempt.",PF("clr",false))}
   <div class="mute" style="margin-top:14px">Theme</div>
   <div><button class="sub ${THEME==="sea"?"on":""}" id="tsea">Deep sea</button><button class="sub ${THEME==="space"?"on":""}" id="tsp" ${canOld()?"":"disabled"}>Space (classic)</button></div>
   ${canOld()?"":`<p class="mute">The classic space theme is unlocked when you sign in.</p>`}
@@ -2317,7 +2335,7 @@ function fillSet(){
   <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px">${EXTRAS.map(([k,n,d])=>{const ok=daysPlayed()>=d,on=exOn().includes(k);return `<button class="alt excard" data-k="${k}" ${ok?"":"disabled"} style="text-align:center;padding:8px;${on?"outline:3px solid #fff;":""}"><img alt="" src="${paintPreview(paintIdx(),"shrimp",[k])}" style="width:100%;image-rendering:pixelated;${ok?"":"opacity:.3;filter:grayscale(.6)"}"><br><b>${n}</b><br><span style="font-size:.8rem">${on?"✓ On":ok?"Tap to wear":d-daysPlayed()+" more day"+(d-daysPlayed()>1?"s":"")+" · unlocks at "+d+" days"}</span></button>`;}).join("")}</div>
   <div class="mute" style="margin-top:14px">Offline play</div>
   ${USER?(lsGet("rvOffline")==="1"?`<p style="margin:.3em 0">Saved on this device. Free dive, Endless dive, the Archive and your revision pile work with no signal, and so does today's Daily dive if you saved it today. Crew dives and sign-in need a connection.</p><button class="alt" id="offu">Update saved copy</button> <button class="alt" id="offx">Remove saved copy</button>`:`<p style="margin:.3em 0">Save Revillion on this device so you can dive with no signal.</p><button class="alt" id="offd">Download for offline play</button>`):`<p class="mute" style="margin:.3em 0">Sign in to download the game for offline play.</p>`}
-  <div id="acct"></div></div>`;
+  <div class="mute" style="margin-top:20px">Account &amp; purchases</div><div id="acct"></div></div>`;
   {const a=document.getElementById("offd"),u=document.getElementById("offu"),x=document.getElementById("offx");if(a)a.onclick=goOffline;if(u)u.onclick=goOffline;if(x)x.onclick=stopOffline;}
   document.querySelectorAll(".swcard").forEach(b=>b.onclick=()=>{if(!USER&&b.dataset.k!=="shrimp")return;SWIM=b.dataset.k;try{localStorage.rvSwim=SWIM;}catch{}savePrefs();setLogos();fillSet();});
   document.querySelectorAll(".excard").forEach(b=>b.onclick=()=>{const cur=exOn(),k=b.dataset.k,nx=cur.includes(k)?cur.filter(z=>z!==k):[...cur,k];if(!USER)return;try{localStorage.rvEx=nx.join(",");}catch{}savePrefs();fillSet();});
@@ -2325,6 +2343,7 @@ function fillSet(){
   {const sm=document.getElementById("ssm"),say=r=>{sm.textContent=r===null?"Saved on this device. Sign in to keep your subjects on your account.":r?"✓ Saved to your account":"Couldn't save to your account. Check your connection and try again.";};
    sm.textContent=USER?"Pick the subjects you take. They're saved to your account and used for every dive.":"Saved on this device. Sign in to keep your subjects on your account.";
    document.getElementById("ssb").append(chips(lsGet("rvSubj")||"m",v=>{lsSet("rvSubj",v);sm.textContent="Saving…";saveSubj(v).then(r=>{say(r);if(document.getElementById("day"))home();});}));}
+  [["pcb","cb",false],["prm","rm",false],["pcr","corr",true],["pcl","clr",false]].forEach(([id,k,df])=>{document.getElementById(id).onclick=()=>{PFset(k,!PF(k,df));fillSet();};});
   document.getElementById("sx").onclick=closeSet;
   document.getElementById("ssnd").onclick=toggleMute;
   document.getElementById("tsea").onclick=()=>setTheme("sea");
