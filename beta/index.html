@@ -69,7 +69,21 @@ body.off #hb{display:block}
 #set{position:fixed;inset:0;z-index:11;background:#02081acc;overflow:auto;padding:calc(64px + env(safe-area-inset-top)) 16px calc(130px + env(safe-area-inset-bottom))}
 .mw{position:relative}.mw>button:first-child{width:100%;padding-right:60px}.qm{position:absolute;right:10px;top:50%;transform:translateY(-50%);width:34px;height:34px;padding:0;margin:0;border-radius:50%;font:800 1.1rem ui-monospace,monospace;background:#0a1a33;border:3px solid #8fd6ff;color:#8fd6ff;box-shadow:none}
 #help{position:fixed;inset:0;z-index:12;background:#02081acc;display:flex;align-items:center;justify-content:center;padding:20px}#help .card{max-width:440px;width:100%}
-#set .card{max-width:520px;margin:0 auto}#set .x{width:auto;padding:4px 10px;margin:0}
+body.resv:before{content:"";position:fixed;inset:0;z-index:1;pointer-events:none;background:linear-gradient(#0a1424cc,#08101fdd)}
+#set{background:#050d1ccc;font-family:"Space Mono",ui-monospace,monospace}
+#set .card{background:#0b1a38;border:2px solid #1c3563;box-shadow:0 0 0 2px #050d1c;padding:18px 18px 22px;max-width:440px}
+#set .row b{font:700 .8rem "Space Mono",monospace;letter-spacing:.2em;text-transform:uppercase;color:#fff}
+#set .mute,#set .mute b{font:.6rem "Space Mono",monospace;letter-spacing:.16em;text-transform:uppercase;color:#2fd8ff;background:none;padding:0}
+#set p.mute{border:0;padding:0;margin-top:8px!important;text-transform:none;letter-spacing:.02em;color:#8fb0d8;font-size:.62rem;line-height:1.5}
+#set .x{background:#0b1c3a;border:2px solid #1c3563;color:#cfe3ff;font:700 .6rem "Space Mono",monospace;letter-spacing:.14em;text-transform:uppercase;box-shadow:none}
+#set .trow{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:16px}
+#set .trow b{display:block;font:700 .72rem "Space Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:#fff}#set .trow small{display:block;margin-top:3px;font:.58rem/1.4 "Space Mono",monospace;color:#8fb0d8}
+#set .tog{flex:none;width:52px;height:28px;padding:0;margin:0;border-radius:0;border:2px solid #4a5f85;background:#0a1228;color:#9fb0cc;font:700 .6rem "Space Mono",monospace;letter-spacing:.1em;box-shadow:none}
+#set .tog.on{border-color:#4de0ff;background:#0f3a52;color:#4de0ff;box-shadow:0 0 8px #4de0ff88}
+#set button.alt,#set button.sub,#set .card>button{border-radius:0;font:700 .66rem "Space Mono",monospace;letter-spacing:.14em;text-transform:uppercase;background:#0b1c3a;border:2px solid #1c3563;color:#cfe3ff;box-shadow:none}
+#set button.sub.on{border-color:#4de0ff;color:#4de0ff;box-shadow:0 0 8px #4de0ff55}
+#set .mute{margin-top:20px!important;padding-top:12px;border-top:1px solid #8fb0d822}
+#set .card{margin:0 auto}#set .x{width:auto;padding:4px 10px;margin:0}
 body.sea{--card:#0b2150f2;--acc:#ff4d5e}
 body.sea button{color:#fff}
 body.sea button.alt,body.sea .sub{background:#17407f}body.sea .sub.tp{background:#102f63}body.sea .sub.on{background:var(--acc);color:#fff}
@@ -2256,7 +2270,7 @@ function acctUI(){
 }
 if(FB_CONFIG)loadFB().catch(()=>{});
 const hb=document.getElementById("hb");
-const sync=()=>{document.body.classList.toggle("off",!app.querySelector("#rnd"));if(!app.querySelector("#rv"))dim(false);if(!app.querySelector("#f")){document.body.classList.remove("asking");document.getElementById("redv").style.opacity=0;}};
+const sync=()=>{document.body.classList.toggle("resv",!!app.querySelector(".kr"));document.body.classList.toggle("off",!app.querySelector("#rnd"));if(!app.querySelector("#rv"))dim(false);if(!app.querySelector("#f")){document.body.classList.remove("asking");document.getElementById("redv").style.opacity=0;}};
 new MutationObserver(sync).observe(app,{childList:true});
 const pixIcon=(rows,px=3)=>`<svg width="${rows[0].length*px}" height="${rows.length*px}" viewBox="0 0 ${rows[0].length} ${rows.length}" shape-rendering="crispEdges" fill="currentColor" aria-hidden="true">${rows.map((r,y)=>[...r].map((c,x)=>c==="X"?`<rect x="${x}" y="${y}" width="1" height="1"/>`:"").join("")).join("")}</svg>`;
 const ICON_ON=["....X......","...XX...X..","XXXXX....X.","XXXXX.X..X.","XXXXX.X..X.","XXXXX....X.","...XX...X..","....X......"];
@@ -2290,7 +2304,7 @@ if(canOffline()&&lsGet("rvOffline")==="1")navigator.serviceWorker.register("sw.j
 function fillSet(){
   const d=document.getElementById("set");if(!d)return;
   d.innerHTML=`<div class="card"><div class="row"><b>Settings</b><button class="alt x" id="sx" aria-label="Close settings">Close</button></div>
-  <button id="ssnd" class="alt">${pixIcon(muted?ICON_OFF:ICON_ON,3)} Sound: ${muted?"off":"on"}</button>
+  <div class="trow"><div><b>Sound</b><small>Effects and music while you dive.</small></div><button id="ssnd" class="tog${muted?"":" on"}" aria-pressed="${!muted}">${muted?"OFF":"ON"}</button></div>
   <div class="mute" style="margin-top:14px">Theme</div>
   <div><button class="sub ${THEME==="sea"?"on":""}" id="tsea">Deep sea</button><button class="sub ${THEME==="space"?"on":""}" id="tsp" ${canOld()?"":"disabled"}>Space (classic)</button></div>
   ${canOld()?"":`<p class="mute">The classic space theme is unlocked when you sign in.</p>`}
