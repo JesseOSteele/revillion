@@ -162,6 +162,16 @@ body.sea .dock input{border-radius:0;background:#0a1228ee;border:2px solid #2fd8
 #ruler{position:fixed;z-index:4;right:0;top:0;bottom:0;width:54px;pointer-events:none;border-left:0}#ruler:before{content:"";position:absolute;right:6px;top:0;bottom:0;width:1px;background:#6f8bb544}
 #ruler i{position:absolute;right:6px;top:0;width:5px;height:1px;background:#8fb0d888;display:none}#ruler i.mj{width:9px;background:#cfe3ffaa}#ruler i.mj:after{content:attr(data-t);position:absolute;right:12px;top:-5px;font:.5rem "Space Mono",monospace;color:#8fb0d8;white-space:nowrap}
 #ryou{position:absolute;right:0;top:-6px;font:normal .5rem "Space Mono",monospace;color:#ff5c8a;letter-spacing:.1em;padding-right:14px}#ryou:after{content:"";position:absolute;right:0;top:5px;width:14px;height:2px;background:#ff5c8a;box-shadow:0 0 6px #ff5c8a}
+body.sea #facts{display:none!important}
+#hb{width:40px!important;height:36px;min-width:0;padding:0!important;display:grid!important;place-items:center;font:700 1.1rem "Space Mono",monospace!important;background:#0a1428e6!important;border:2px solid #1c3563!important;color:#cfe3ff!important;box-shadow:none!important;letter-spacing:0!important}
+#cal{position:fixed;inset:0;z-index:40;background:#050d1ccc;display:grid;place-items:center;padding:16px;font-family:"Space Mono",ui-monospace,monospace}
+#cal .cc{width:min(360px,100%);background:#0b1a38;border:2px solid #1c3563;box-shadow:0 0 0 2px #050d1c;padding:16px}
+#cal h3{margin:0 0 4px;font:700 .8rem "Space Mono",monospace;letter-spacing:.2em;color:#fff}#cal .cs{font-size:.6rem;letter-spacing:.14em;color:#2fd8ff;margin-bottom:12px}
+#cal .cn{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:.7rem;letter-spacing:.14em;color:#cfe3ff}#cal .cn button{width:34px;margin:0;padding:6px 0;font-size:.8rem;background:#0b1c3a;color:#cfe3ff;border:2px solid #1c3563;box-shadow:none}
+#cal .cg{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}#cal .cg b{font:normal .5rem "Space Mono",monospace;color:#5d7ba5;text-align:center;letter-spacing:.1em;padding:2px 0}
+#cal .cg span{aspect-ratio:1;display:grid;place-items:center;font-size:.62rem;color:#5d7ba5;background:#0a1228;border:1px solid #1c356355}#cal .cg span.p{background:#0f3a52;border-color:#4de0ff;color:#4de0ff;box-shadow:0 0 6px #4de0ff55}#cal .cg span.st{background:#4a3a0e;border-color:#f3c24f;color:#f3c24f;box-shadow:0 0 6px #f3c24f55}#cal .cg span.t{outline:2px dashed #ff5c8a;outline-offset:1px}
+#cal .cl{margin-top:10px;font-size:.52rem;letter-spacing:.1em;color:#8fb0d8}#cal .cx{margin-top:12px;width:100%;padding:12px;font-size:.7rem}
+.kno{background:none!important;border:0!important;box-shadow:none!important;width:auto!important;margin:0!important;padding:0!important;cursor:pointer;text-align:left;color:#8fb0d8!important;font:700 .72rem ui-monospace,monospace!important;letter-spacing:.1em!important}
 #ladder{display:none!important}
 body.sea .dock input:focus,body.sea .dock input:focus-visible{outline:none!important;border-color:#4de0ff!important;box-shadow:0 0 10px #4de0ff66!important}
 #rv .rname{font:700 1.5rem/1.1 "Space Mono",monospace;letter-spacing:.34em;text-shadow:none;padding-left:.34em}
@@ -562,7 +572,7 @@ function drawShrimp(x,y,t,lv,pi,ex){        // rocks as it sinks, uncurls when y
   const u=Math.round(KU*20)/20,ph=still?0:(Math.floor(t*4)%12)/12*Math.PI*2,legs=still?0:Math.floor(t*8)%2,im=shrimpImg(u,ph,legs,pi),P=PAINTS[pi];
   if(KU>.5){for(let q=0;q<3;q++){cx.globalAlpha=.1;dsc(x+12,y+6,20-q*5,mix(P[2],"#ffffff",.55));}cx.globalAlpha=1;}
   if(ex.includes("trail")){for(let n=0;n<9;n++){const f=(n+(still?0:(t*3)%1))/9,yy=Math.round(y+2-f*30),xx=Math.round(x+12+Math.sin(t*3+n*1.7)*3*f-2);cx.globalAlpha=(1-f)*.85;R(n%3?P[4]:"#ffffff",xx,yy,3-(f>.5?1:0),3-(f>.5?1:0));}cx.globalAlpha=1;}
-  cx.save();cx.imageSmoothingEnabled=false;cx.translate(Math.round(x+12),Math.round(y+6));if(!still)cx.rotate(Math.sin(t*2)*.28*(1-.6*KU));cx.drawImage(im,-18,-18);
+  cx.save();cx.imageSmoothingEnabled=false;cx.translate(Math.round(x+12),Math.round(y+6));if(!still)cx.rotate(Math.sin(t*2)*.28*(1-.6*KU));cx.scale(.62,.62);cx.drawImage(im,-18,-18);
   const E=(c,a,b,w,h)=>{cx.fillStyle=c;cx.fillRect(a,b,w,h);};
   if(ex.includes("shades")){E("#0b0b1c",-7,-3,6,4);E("#0b0b1c",-1,-2,5,1);E("#3a4a8a",-6,-3,2,1);E("#ffffff",-5,-2,1,1);}
   if(ex.includes("crown")){E("#b8862a",-4,-6,8,3);E("#f3c24f",-4,-7,8,2);E("#f3c24f",-4,-9,2,2);E("#f3c24f",-1,-10,2,3);E("#f3c24f",2,-9,2,2);E("#ff4d5e",-1,-6,2,1);}
@@ -1479,9 +1489,9 @@ function home(mode){const more=mode==="more";
   :`<div class="kp"><p class="kmute">Subjects: ${esc(subjSummary())} · best ${store.get()} / 700</p>
   <button type="button" id="how" class="khow">▸ HOW TO PLAY</button>
   <button id="day">▼ DAILY ${THEME==="sea"?"DIVE":"FLIGHT"} ▼ ${SHR}</button>
-  <div class="kfoot"><span class="kno">DIVE #${dno}</span><span class="kbtns"><button id="party" class="alt">${CREW().toUpperCase()}</button><button id="moreb" class="alt">MORE WAYS ∞</button><button id="setb" class="alt">ACCOUNT${REQN?" ("+REQN+")":""}</button></span></div></div>`}`;
+  <div class="kfoot"><button type="button" class="kno" id="calh">DIVE #${dno} · STREAK ${streakNow()} ▸</button><span class="kbtns"><button id="party" class="alt">${CREW().toUpperCase()}</button><button id="moreb" class="alt">MORE WAYS ∞</button><button id="setb" class="alt">ACCOUNT${REQN?" ("+REQN+")":""}</button></span></div></div>`}`;
   netTag();const lg=document.getElementById("logo");if(lg){if(HOMELOGO)lg.src=HOMELOGO;else lg.remove();}
-  {const hb=document.getElementById("how");if(hb)hb.onclick=()=>showHelp();}
+  {const hb=document.getElementById("how");if(hb)hb.onclick=()=>showHelp();const ch=document.getElementById("calh");if(ch)ch.onclick=calendar;}
   const $m=id=>document.getElementById(id)||{};const go=(c,mine,en)=>start(c,mine,en);
   let pick=lsGet("rvSubj")||"m"; {const ps=parseSel(pick);pick=encSel(ps.sel,ps.tsel);}
   const p=()=>{const ps=parseSel(lsGet("rvSubj")||"m");return encSel(ps.sel,ps.tsel);};
@@ -1734,15 +1744,32 @@ function ppDone(total){PP.scores.push({n:PP.names[PP.i],t:total});PP.i++;if(PP.i
   const r=[...PP.scores].sort((a,b)=>b.t-a.t);document.getElementById("scene").classList.remove("reveal");
   app.innerHTML=`<h1>Results</h1>`+r.map((x,i)=>`<div class="card row"><span><b>${["🥇","🥈","🥉"][i]||i+1+"."} ${esc(x.n)}</b></span><span class="pts">${x.t}</span></div>`).join("")+`<button id="ppa">Play again</button><button id="pph" class="alt">Home</button>`;
   const old=PP;PP=null;document.getElementById("pph").onclick=home;document.getElementById("ppa").onclick=()=>{PP={names:old.names,i:0,scores:[],base:old.base,code:old.base+Math.random().toString(36).slice(2,8)};ppNext();};}
+function calendar(){
+  const days=new Set(daysGet()),dn=dayNum(),sn=streakNow();let y,m;{const d=new Date(dn*864e5);y=d.getUTCFullYear();m=d.getUTCMonth();}
+  const st=new Set();for(let i=0;i<sn;i++)st.add(dn-i-((days.has(dn))?0:1));
+  const el=document.createElement("div");el.id="cal";document.body.appendChild(el);
+  const draw=()=>{const first=new Date(Date.UTC(y,m,1)),lead=(first.getUTCDay()+6)%7,dim=new Date(Date.UTC(y,m+1,0)).getUTCDate(),base=Math.floor(first.getTime()/864e5);
+    let cells="";for(let i=0;i<lead;i++)cells+="<span style='visibility:hidden'></span>";
+    for(let d=1;d<=dim;d++){const n=base+d-1;cells+=`<span class="${days.has(n)?(st.has(n)?"st":"p"):""}${n===dn?" t":""}">${d}</span>`;}
+    el.innerHTML=`<div class="cc"><h3>YOUR STREAK</h3><div class="cs">${sn} DAY${sn===1?"":"S"} · ${days.size} PLAYED</div><div class="cn"><button id="cpv" aria-label="Previous month">‹</button><span>${first.toLocaleString("en-GB",{month:"long",year:"numeric",timeZone:"UTC"}).toUpperCase()}</span><button id="cnx" aria-label="Next month">›</button></div><div class="cg">${["M","T","W","T","F","S","S"].map(x=>`<b>${x}</b>`).join("")}${cells}</div><div class="cl">GOLD = CURRENT STREAK · CYAN = PLAYED</div><button class="cx alt" id="ccl">CLOSE</button></div>`;
+    el.querySelector("#cpv").onclick=()=>{m--;if(m<0){m=11;y--;}draw();};el.querySelector("#cnx").onclick=()=>{m++;if(m>11){m=0;y++;}draw();};el.querySelector("#ccl").onclick=()=>el.remove();};
+  el.onclick=e=>{if(e.target===el)el.remove();};draw();
+}
+function saveLast(){try{const dm=String(G.code).match(/(\d{4}-\d\d-\d\d)(?:~|$)/);if(!dm||dm[1]!==today()||G.endless||G.revise||PP||!G.ids.length)return;
+  localStorage.rvLast=JSON.stringify({date:dm[1],code:G.code,qs:G.ids.map(i=>G.qs[i]),res:G.res,log:(G.log||[]).map(r=>({n:r.hit?r.hit.name:null,t:r.typed||"",tr:r.tries||[]}))});}catch{}}
+function restoreLast(){try{if(location.search.includes("game=")||location.search.includes("join="))return;const L=JSON.parse(localStorage.rvLast||"null");if(!L||L.date!==today()||!L.res||!L.qs)return;
+  G={code:L.code,qs:L.qs,ids:L.qs.map((_,i)=>i),n:L.qs.length-1,res:L.res,log:L.log.map((r,i)=>({q:L.qs[i],hit:r.n?L.qs[i].a.find(a=>a.name===r.n)||null:null,typed:r.t,tries:r.tr})),restored:true};
+  document.getElementById("scene").classList.remove("home","reveal");results();}catch(e){console.warn(e);}}
 function results(){
   if(PP){clearInterval(timer);return ppDone(G.res.reduce((a,b)=>a+b,0));}
   const total=G.res.reduce((a,b)=>a+b,0); if(G.ids.length===ROUNDS&&!G.revise&&!G.endless)store.set(Math.max(total,store.get()));
-  let pileN=0;try{pileN=pileUpdate();}catch{}
-  try{recordRun(total,G.ids.length);}catch{}
-  try{if(!G.revise&&!G.endless&&G.ids.length){const m=String(G.code).match(/(\d{4}-\d\d-\d\d)(?:~|$)/),dk=m?m[1]:new Date().toLocaleDateString("en-CA",{timeZone:"Europe/London"}),H=JSON.parse(localStorage.rvHeat||"{}"),av=Math.round(total/G.ids.length);if(!(H[dk]>=av)){H[dk]=av;localStorage.rvHeat=JSON.stringify(H);}}}catch{}
-  try{trackRun();}catch(e){console.warn(e);}
-  try{const dm=String(G.code).match(/^daily-(\d{4}-\d\d-\d\d)/);if(USER&&FB&&dm&&!G.endless&&G.ids.length){const av=Math.round(total/G.ids.length),pv=ACCT&&ACCT.today;if(!pv||pv.d!==dm[1]||av>pv.avg){const t={d:dm[1],avg:av};if(ACCT)ACCT.today=t;FB.setDoc(FB.doc(FB.db,"users",USER.uid),{today:t},{merge:true}).catch(()=>{});}}}catch{}
-  savePrefs();
+  let pileN=0;try{pileN=G.restored?Object.keys(pileGet()).length:pileUpdate();}catch{}
+  if(!G.restored)saveLast();
+  try{if(!G.restored)recordRun(total,G.ids.length);}catch{}
+  try{if(!G.restored&&!G.revise&&!G.endless&&G.ids.length){const m=String(G.code).match(/(\d{4}-\d\d-\d\d)(?:~|$)/),dk=m?m[1]:new Date().toLocaleDateString("en-CA",{timeZone:"Europe/London"}),H=JSON.parse(localStorage.rvHeat||"{}"),av=Math.round(total/G.ids.length);if(!(H[dk]>=av)){H[dk]=av;localStorage.rvHeat=JSON.stringify(H);}}}catch{}
+  try{if(!G.restored)trackRun();}catch(e){console.warn(e);}
+  try{const dm=String(G.code).match(/^daily-(\d{4}-\d\d-\d\d)/);if(!G.restored&&USER&&FB&&dm&&!G.endless&&G.ids.length){const av=Math.round(total/G.ids.length),pv=ACCT&&ACCT.today;if(!pv||pv.d!==dm[1]||av>pv.avg){const t={d:dm[1],avg:av};if(ACCT)ACCT.today=t;FB.setDoc(FB.doc(FB.db,"users",USER.uid),{today:t},{merge:true}).catch(()=>{});}}}catch{}
+  if(!G.restored)savePrefs();
   const squares=G.res.map(p=>p>=80?"🟩":p>=40?"🟨":p?"🟧":"⬛").join("");
   const url=location.origin+location.pathname+"?game="+encodeURIComponent(G.code);
   const text=`Revillion ${THEME==="sea"?"🌊":"🚀"} ${total}${G.endless?" in "+G.res.length+" questions (endless)":"/"+G.ids.length*100}\n${squares}\nCan you beat me? ${url}`;
@@ -1760,7 +1787,7 @@ function results(){
   <div class="krsm"><button id="cram">CRAM SHEET</button>${USER&&!G.endless&&!G.revise&&G.ids.length&&(String(G.code).startsWith("daily-")||String(G.code).includes("!"))?`<button id="chal">CHALLENGE</button>`:""}<button id="rf">FRIENDS</button><button id="hm">HOME</button></div><p id="msg" role="status"></p>
   ${(altitude(),"")}
   ${pileN?`<div class="card">Revision pile: <b>${pileN}</b> question${pileN>1?"s":""} waiting. Get one right in a revise dive and it leaves the pile.<button id="rvp" class="alt">Revise your pile</button></div>`:G.revise?`<div class="card"><b>Pile cleared.</b> Every question you revised is out of the pile.</div>`:""}
-  <div class="krt">LOGBOOK</div><p class="krf" style="margin-top:0">STREAK <b>${streakNow()}</b> · PLAYED <b>${daysPlayed()}</b> · AVG <b>${(()=>{try{const L=JSON.parse(localStorage.rvLog||"[]");return L.length?Math.round(L.reduce((a,b)=>a+b,0)/L.length):"-";}catch{return"-";}})()}</b> · BEST <b>${store.get()}</b></p><p class="krf" style="margin-top:6px">NEXT DIVE IN <b id="nxt">…</b></p>
+  <div class="krt">LOGBOOK <i id="calb" style="cursor:pointer;color:#4de0ff;opacity:1">VIEW CALENDAR ▸</i></div><p class="krf" style="margin-top:0">STREAK <b>${streakNow()}</b> · PLAYED <b>${daysPlayed()}</b> · AVG <b>${(()=>{try{const L=JSON.parse(localStorage.rvLog||"[]");return L.length?Math.round(L.reduce((a,b)=>a+b,0)/L.length):"-";}catch{return"-";}})()}</b> · BEST <b>${store.get()}</b></p><p class="krf" style="margin-top:6px">NEXT DIVE IN <b id="nxt">…</b></p>
   <p class="krf">FOUND A BUG? LOST AN UNLOCK? <a href="https://github.com/JesseOSteele/revillion/issues" target="_blank" rel="noopener" style="color:#cfe3ff">REPORT IT</a></p>
   <div class="krt">GOT AN IDEA FOR A QUESTION? TELL US WHAT TO ASK</div>
   <form id="idf" class="kridea"><input id="idi" maxlength="90" placeholder="name a type of cloud…" autocomplete="off"><button type="submit">SUBMIT</button></form><p class="krf" id="idm" style="margin:6px 0 0"></p>
@@ -1781,6 +1808,7 @@ function results(){
   };
   {const f=document.getElementById("idf"),m=document.getElementById("idm");f.onsubmit=async e=>{e.preventDefault();const t=document.getElementById("idi").value.trim().slice(0,90);if(!t)return;m.textContent="SENDING…";
      try{await loadFB();await FB.addDoc(FB.collection(FB.db,"ideas"),{t,ts:Date.now()});m.textContent="SENT, THANKS!";document.getElementById("idi").value="";}catch{m.textContent="COULDN'T SEND RIGHT NOW";}};}
+  {const cb=document.getElementById("calb");if(cb)cb.onclick=calendar;}
   document.querySelectorAll(".krrate button").forEach(b=>b.onclick=async()=>{const r=+b.dataset.r;document.querySelectorAll(".krrate button").forEach(x=>x.classList.toggle("on",x===b));const m=document.getElementById("rtm");try{await loadFB();await FB.addDoc(FB.collection(FB.db,"ratings"),{day:dayNum(),r,ts:Date.now()});m.textContent="THANKS!";}catch{m.textContent="THANKS! (COULDN'T SEND)";}});
   document.getElementById("hm").onclick=()=>home();document.getElementById("mr").onclick=()=>home("more");document.getElementById("rf").onclick=()=>USER?friendsScreen():openSet();
   {const rv=document.getElementById("rvp");if(rv)rv.onclick=startRevise;}
@@ -2336,7 +2364,7 @@ const pixIcon=(rows,px=3)=>`<svg width="${rows[0].length*px}" height="${rows.len
 const ICON_ON=["....X......","...XX...X..","XXXXX....X.","XXXXX.X..X.","XXXXX.X..X.","XXXXX....X.","...XX...X..","....X......"];
 const ICON_OFF=["....X......","...XX......","XXXXX.X...X","XXXXX..X.X.","XXXXX...X..","XXXXX..X.X.","...XX.X...X","....X......"];
 const ICON_HOME=["....XX....","...XXXX...","..XXXXXX..",".XXXXXXXX.","XXXXXXXXXX","..XX..XX..","..XX..XX..","..XXXXXX.."];
-document.getElementById("hb").innerHTML=pixIcon(ICON_HOME,2)+" Home";
+document.getElementById("hb").innerHTML="☰";document.getElementById("hb").setAttribute("aria-label","Home");
 const OLD_NEEDS_ACCOUNT=true;                          // flip to false to let everyone use the space theme
 const canOld=()=>!(OLD_NEEDS_ACCOUNT&&FB_CONFIG)||!!USER;
 function applyTheme(){
@@ -2411,7 +2439,7 @@ hb.onclick=()=>{
   else home();
 };
 document.body.insertAdjacentHTML("beforeend",'<a id="betatag" href="/">BETA · back to the live game</a>');
-home(); sync(); loadDaily(); if(new URLSearchParams(location.search).get("join")) partyHome();
+home(); sync(); restoreLast(); loadDaily(); if(new URLSearchParams(location.search).get("join")) partyHome();
 </script>
 </body>
 </html>
