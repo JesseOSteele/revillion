@@ -146,6 +146,29 @@ body.sea .kr .kridea button{background:none!important;color:#8fb0d8!important;bo
 body.sea .kp #day{background:#0c2040!important;color:#7df0ff!important;border:3px solid #2fd8ff!important;box-shadow:0 0 14px #2fd8ff88,inset 0 0 10px #2fd8ff33!important}
 body.sea .kbtns button{background:#0c2040!important;color:#9fd2ff!important;border:2px solid #2f9bff!important}
 body.sea .khow{background:none!important;border:0!important;color:#8fb0d8!important;box-shadow:none!important}
+
+.hud{position:fixed;z-index:5;top:58px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none;font-family:"Space Mono",ui-monospace,monospace}
+@media(min-width:700px){.hud{top:10px;left:50%;right:auto;width:min(520px,60vw);transform:translateX(-50%)}}
+.hb{min-width:86px;padding:6px 12px 7px;background:#0a1428e6;border:2px solid #1c3563;box-shadow:0 0 0 2px #06122a;clip-path:polygon(6px 0,calc(100% - 6px) 0,100% 6px,100% calc(100% - 6px),calc(100% - 6px) 100%,6px 100%,0 calc(100% - 6px),0 6px)}
+.hb i{display:block;font:normal .5rem "Space Mono",monospace;letter-spacing:.2em;color:#5d7ba5}.hb b{font:700 1rem "Space Mono",monospace;color:#4de0ff}.hb.sc{text-align:right}.hb.sc b{color:#ff5c8a}
+.hp{text-align:center;padding-top:4px}.hp span{display:inline-flex;gap:3px}.hp s{display:block;width:10px;height:8px;background:#26385e}.hp s.d{background:#e8c84a}.hp s.c{background:#ff5c8a}.hp small{display:block;margin-top:4px;font:.5rem "Space Mono",monospace;letter-spacing:.2em;color:#5d7ba5}
+.qcard{position:relative;max-width:440px;margin:14vh auto 0;padding:16px 20px 14px;background:#0d1a38e8;border:1px solid #2f9bff44;box-shadow:0 0 0 2px #06122a,0 8px 30px #0007;font-family:"Space Mono",ui-monospace,monospace}
+.qcard h2{margin:8px 0 10px;font:700 1.25rem/1.35 "Space Mono",ui-monospace,monospace;color:#fff;background:none;padding:0;text-shadow:none}
+.qp{font:.56rem "Space Mono",monospace;letter-spacing:.2em;color:#ff5c8a;text-transform:uppercase}.qs{font:.5rem "Space Mono",monospace;letter-spacing:.18em;color:#6f8bb5;text-transform:uppercase}
+.qx{display:flex;gap:8px;justify-content:center;margin-top:10px}.qx button{width:auto;margin:0;padding:7px 14px;font-size:.62rem}
+body.sea .dock input{border-radius:0;background:#0a1228ee;border:2px solid #2fd8ff88;color:#fff;font:.9rem "Space Mono",monospace;padding:13px 12px}
+.inw{flex:1;position:relative;min-width:0}.inw input{width:100%}#tbar{position:absolute;left:0;bottom:-5px;height:3px;background:#2fd8ff;box-shadow:0 0 6px #2fd8ff;width:100%}
+#cdn{left:50%;right:auto;transform:translateX(-50%);width:max-content;max-width:90vw;margin-bottom:6px;padding:6px 14px;border-radius:999px;background:#0a1428dd;border:1px solid #2f9bff44;font:.6rem "Space Mono",monospace;letter-spacing:.12em;color:#9fb6d8;text-shadow:none}#cdn b{font:inherit;color:#fff}
+#ruler{position:fixed;z-index:4;right:0;top:0;bottom:0;width:54px;pointer-events:none;border-left:0}#ruler:before{content:"";position:absolute;right:6px;top:0;bottom:0;width:1px;background:#6f8bb544}
+#ruler i{position:absolute;right:6px;top:0;width:5px;height:1px;background:#8fb0d888;display:none}#ruler i.mj{width:9px;background:#cfe3ffaa}#ruler i.mj:after{content:attr(data-t);position:absolute;right:12px;top:-5px;font:.5rem "Space Mono",monospace;color:#8fb0d8;white-space:nowrap}
+#ryou{position:absolute;right:0;top:-6px;font:normal .5rem "Space Mono",monospace;color:#ff5c8a;letter-spacing:.1em;padding-right:14px}#ryou:after{content:"";position:absolute;right:0;top:5px;width:14px;height:2px;background:#ff5c8a;box-shadow:0 0 6px #ff5c8a}
+#ladder{display:none!important}
+body.sea .dock input:focus,body.sea .dock input:focus-visible{outline:none!important;border-color:#4de0ff!important;box-shadow:0 0 10px #4de0ff66!important}
+#rv .rname{font:700 1.5rem/1.1 "Space Mono",monospace;letter-spacing:.34em;text-shadow:none;padding-left:.34em}
+#rv .rans{font:400 .95rem "Space Mono",monospace;text-shadow:none;color:#fff}
+#rv .rpts{font:700 .66rem "Space Mono",monospace;letter-spacing:.12em;color:#ff5c8a;text-shadow:none}
+#rv .rdesc{font:.58rem "Space Mono",monospace;color:#6f8bb5;text-shadow:none;letter-spacing:.08em}
+body.sea #app>#nx{width:auto;min-width:170px;background:#0a1428!important;color:#7df0ff!important;border:2px solid #2fd8ff!important;box-shadow:0 0 12px #2fd8ff66!important;font-size:.8rem}
 .krc svg text{font:6px "Space Mono",monospace;fill:#5d7ba5}
 body.sea #day{font-size:1.5rem;padding:22px 18px;letter-spacing:.06em}
 body.sea button:not(.qm):not(.tog):not(.mbtn):not(.cald):not(.sub):not(.swcard):not(.pcard):not(.excard):not(.tcard){border-radius:0;font-family:"Space Mono",ui-monospace,monospace;font-weight:700;letter-spacing:.12em;text-transform:uppercase;font-size:.9rem;background:#ff5c8a;color:#0a1a33;border:0;box-shadow:0 0 0 3px #06122a}
@@ -1380,6 +1403,21 @@ function altitude(){
   if(THEME==="sea"){SEAD=G.endless?1e6:Math.max(1,G.ids.length)*STEP[5];SEAF=SEAD/500;const d=depthNow();fly(d/SEAD);return `<div class="row"><b>Score ${now}</b></div>`;}
   fly(now/MAX());return `<div class="row"><b>Altitude ${now} km</b></div>`;
 }
+function hud(){const a=altitude();if(THEME!=="sea")return a;
+  const sc=G.res.reduce((x,y)=>x+y,0),n=G.endless?0:G.ids.length;
+  return `<div class="hud"><div class="hb"><i>DEPTH</i><b>${depthNow().toLocaleString()}m</b></div><div class="hp"><span>${n?Array.from({length:n},(_,i)=>`<s class="${i<G.res.length?"d":i===G.n?"c":""}"></s>`).join(""):"<s class='c'></s>"}</span><small>PROMPT ${G.n+1}${n?" OF "+n:""}</small></div><div class="hb sc"><i>SCORE</i><b>${sc}</b></div></div>`;}
+let rulerOn=false;
+function ruler(){if(THEME!=="sea"||document.getElementById("ruler"))return;
+  const r=document.createElement("div");r.id="ruler";r.innerHTML='<u id="rleg"></u>'+Array.from({length:26},()=>"<i></i>").join("")+'<em id="ryou">YOU</em>';document.body.appendChild(r);
+  const it=[...r.querySelectorAll("i")],you=r.querySelector("#ryou");
+  const loop=()=>{if(!document.getElementById("ruler"))return;
+    const kf=parseFloat(cv.style.height)/H,vh=innerHeight;let k=0;
+    const lo=Math.floor((depthNow()-600)/50)*50;
+    for(let m=Math.max(0,lo);m<=lo+1300&&k<it.length;m+=50){const y=Yw(m)*kf;if(y<-12||y>vh+12)continue;const e=it[k++];e.style.display="block";e.style.transform=`translateY(${y.toFixed(1)}px)`;e.className=m%100===0?"mj":"";e.dataset.t=m%100===0&&m>0?m+"m":"";}
+    for(;k<it.length;k++)it[k].style.display="none";
+    const yy=((rocketY||0)+8)*kf;you.style.transform=`translateY(${yy.toFixed(1)}px)`;
+    requestAnimationFrame(loop);};
+  requestAnimationFrame(loop);}
 const KEYS=Object.keys(SUBJECTS);
 // A selection is a short string: "m" = everything, "cl" = two subjects, "y0+1" after "_" narrows a subject to some of its topics
 function parseSel(code){const [ks,...tp]=String(code||"m").split("_");const sel=new Set(ks==="m"?[]:[...ks].filter(k=>SUBJECTS[k]));const tsel={};
@@ -1579,12 +1617,11 @@ async function reportAnswer(q,text){
 function ask(){
   document.getElementById("scene").classList.remove("reveal");
   const q=G.qs[G.ids[G.n]], t0=Date.now()+3000, end=t0+SECS*1000; let done=false,hinted=false; G.tries=[]; markSeen(q);
-  app.innerHTML=`<div class="row mute"><span>${G.endless?"Question "+(G.n+1)+" · "+"♥".repeat(G.lives)+"·".repeat(3-G.lives):"Question "+(G.n+1)+" of "+G.ids.length} · ${esc(q.t)}${q.x?" · Exam style":""}</span><span></span></div>
-  ${altitude()}<h2>${esc(q.p)}</h2>
-  <p id="msg" role="status"></p><button class="alt" id="skip">Skip</button>${G.life?`<div class="hrow"><button class="alt" id="lh" type="button" ${G.life.h?"":"disabled"}>Hint (${G.life.h})</button><button class="alt" id="lw" type="button" ${G.life.w?"":"disabled"}>Swap (${G.life.w})</button></div>`:""}${GAP}
-  <form id="f" class="dock"><div id="cdn">Descending begins in <b>3</b></div><div class="dial" aria-label="Time left"><svg viewBox="0 0 60 60" width="58" height="58"><circle cx="30" cy="30" r="25" fill="#08183a" stroke="#1b3d7a" stroke-width="6"/><circle id="ring" cx="30" cy="30" r="25" fill="none" stroke="#ff4d5e" stroke-width="6" stroke-dasharray="157.1" stroke-dashoffset="0" transform="rotate(-90 30 30)"/></svg><i class="orb"></i><b id="s2"></b></div>
-  <div id="ac" aria-live="polite"></div><input id="in" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Type one answer" aria-label="Your answer"><button id="go" disabled>DIVE</button></form>`;
-  document.body.classList.add("asking");
+  app.innerHTML=`${hud()}<div class="qcard"><div class="qp">PROMPT ${G.n+1}${G.endless?"":" OF "+G.ids.length} · ${esc(q.t)}${q.x?" · EXAM STYLE":""}${G.endless?" · "+"♥".repeat(G.lives)+"·".repeat(3-G.lives):""}</div><h2>${esc(q.p)}</h2><div class="qs">${THEME==="sea"?"▼ rarer answers sink deeper ▼":""}</div></div>
+  <p id="msg" role="status"></p><div class="qx"><button class="alt" id="skip">Skip</button>${G.life?`<button class="alt" id="lh" type="button" ${G.life.h?"":"disabled"}>Hint (${G.life.h})</button><button class="alt" id="lw" type="button" ${G.life.w?"":"disabled"}>Swap (${G.life.w})</button>`:""}</div>${GAP}
+  <form id="f" class="dock"><div id="cdn">descending · the clock starts in <b>3</b></div><div class="dial" aria-label="Time left"><svg viewBox="0 0 60 60" width="58" height="58"><circle cx="30" cy="30" r="25" fill="#08183a" stroke="#1b3d7a" stroke-width="6"/><circle id="ring" cx="30" cy="30" r="25" fill="none" stroke="#ff4d5e" stroke-width="6" stroke-dasharray="157.1" stroke-dashoffset="0" transform="rotate(-90 30 30)"/></svg><i class="orb"></i><b id="s2"></b></div>
+  <div id="ac" aria-live="polite"></div><div class="inw"><input id="in" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="type one answer…" aria-label="Your answer"><i id="tbar"></i></div><button id="go" disabled>DIVE</button></form>`;
+  document.body.classList.add("asking");ruler();
   {const dk=document.getElementById("f"),vv=window.visualViewport,place=()=>{if(!vv||!document.getElementById("f"))return;dk.style.bottom=Math.max(0,innerHeight-vv.height-vv.offsetTop)+"px";};
    if(vv){vv.addEventListener("resize",place);vv.addEventListener("scroll",place);place();}
    const inp2=document.getElementById("in"),go2=document.getElementById("go");inp2.addEventListener("input",()=>{pend=null;go2.disabled=Date.now()<t0||!inp2.value.trim();document.getElementById("ac").innerHTML="";});}
@@ -1612,7 +1649,7 @@ function ask(){
     const cd=document.getElementById("cdn");cd.style.display=pre>0?"block":"none";if(pre>0)cd.querySelector("b").textContent=Math.ceil(pre/1000);
     document.getElementById("go").disabled=pre>0||!document.getElementById("in").value.trim();
     document.getElementById("ring").style.strokeDashoffset=157.1*(1-left/(SECS*1000));
-    document.getElementById("s2").textContent=Math.ceil(left/1000);
+    document.getElementById("s2").textContent=Math.ceil(left/1000);document.getElementById("tbar").style.width=(left/(SECS*10))+"%";
     const rem=left/1000, rv=document.getElementById("redv");rv.style.opacity=rem>10?0:Math.pow((10-rem)/10,1.2)*(rem<3?.85+.15*Math.sin(Date.now()/110):1);
     if(!left)finish(null);};
   tick(); timer=setInterval(tick,200);
@@ -1624,16 +1661,12 @@ function sinkFx(lab,idx,ms){
   cfg.drift=Math.min(cfg.drift||0,Math.max(0,innerHeight-(parseFloat(lab.style.top)||0)-lab.offsetHeight-70));
   const extras=[],add=el=>{document.body.appendChild(el);extras.push(el);return el;},mk=(tag,id)=>{const e=document.createElement(tag);if(id)e.id=id;return e;};
   const t0=performance.now();let raf=0,bubT=0;
-  const lad=add(mk("div","ladder"));
-  lad.innerHTML=[1,2,3,4,5].map(i=>`<div class="rg ${RC[i]}"><span>${esc(names[i][0]).toUpperCase()}</span><b></b></div>`).join("");
-  const rungs=[...lad.children];
   let dark=null,lure=null;
   if(idx===4){dark=add(mk("div","abyssv"));lure=add(mk("div","lure"));lure.innerHTML="<i></i><b></b>";}   // Deep cut: the dark closes in and a lure glows, like an anglerfish
   const frame=now=>{
     const e=now-t0,p=Math.min(1,e/ms),ease=1-Math.pow(1-p,2);
     const x=cfg.sway?Math.sin(e/cfg.per*Math.PI*2)*cfg.sway:0;
     lab.style.transform=`translate(calc(-50% + ${x.toFixed(1)}px),${((cfg.drift||0)*ease).toFixed(1)}px)`;
-    for(let i=1;i<=idx;i++)if(p>=.9*STEP[i]/STEP[idx]){const r=rungs[i-1];if(!r.classList.contains("on")){r.classList.add("on");if(i===idx)r.classList.add("land");}}
     const r=lab.getBoundingClientRect(),mx=r.left+r.width/2,my=r.top+r.height/2;
     if(dark){const o=Math.min(1,e/500);dark.style.setProperty("--x",mx+"px");dark.style.setProperty("--y",my+"px");dark.style.setProperty("--rx",(r.width/2+130)+"px");dark.style.setProperty("--ry",(r.height/2+90)+"px");dark.style.opacity=o;
       lure.style.left=mx+"px";lure.style.top=(r.top-36)+"px";lure.style.opacity=o;}
@@ -1653,13 +1686,13 @@ function reveal(q,hit){
   if(G.endless&&!pts)G.lives--;
   const last=G.n===G.ids.length-1||(G.endless&&G.lives<=0);
   const ex=[...q.a].sort((a,b)=>a.pts-b.pts).slice(0,3).map(a=>esc(a.name)).join(", "), idx=rankIdx(pts);
-  app.innerHTML=`${altitude()}<div class="gap" style="flex:1 0 100px"></div><div id="rv"><div class="rico ${rc(pts)}">${pixIcon(RICON[idx],5)}</div>
+  ruler();app.innerHTML=`${hud()}<div class="gap" style="flex:1 0 100px"></div><div id="rv"><div class="rico ${rc(pts)}">${pixIcon(RICON[idx],5)}</div>
   <div class="rname ${rc(pts)}">${rank(pts).toUpperCase()}</div>
   <div class="rans">${hit?"“"+esc(hit.name)+"”":"No answer"}</div>
-  <div class="rpts">+${pts} • ↓${distFor(pts)} m</div>
+  <div class="rpts">+${pts} PTS · ${THEME==="sea"?"SINK":"RISE"} ${distFor(pts)}M</div>
   ${hit&&G.typed?`<small>Autocorrected from “${esc(G.typed)}”</small>`:""}
   <p class="rdesc">${tagline(pts)}</p>${hit?"":`<p class="rdesc">It could have been: ${ex}</p>`}</div>
-  <div class="gap" style="flex:1 0 100px"></div><button id="nx">${last?"See results":(THEME==="sea"?"Descend":"Next question")}</button>`;
+  <div class="gap" style="flex:1 0 100px"></div><button id="nx">${last?"See results":(THEME==="sea"?"Descend ▼":"Next question")}</button>`;
   const countUp=()=>app.querySelectorAll("#rv>*").forEach(e=>{e.style.animation="none";void e.offsetWidth;e.style.animation="";});
   if(!sinkMs){dim(true);countUp();}
   if(sinkMs){app.classList.add("sink");let off=false;
@@ -2297,7 +2330,7 @@ function acctUI(){
 }
 if(FB_CONFIG)loadFB().catch(()=>{});
 const hb=document.getElementById("hb");
-const sync=()=>{document.body.classList.toggle("resv",!!app.querySelector(".kr"));document.body.classList.toggle("off",!app.querySelector("#rnd"));if(!app.querySelector("#rv"))dim(false);if(!app.querySelector("#f")){document.body.classList.remove("asking");document.getElementById("redv").style.opacity=0;}};
+const sync=()=>{if(!app.querySelector("#f")&&!app.querySelector("#rv")){const r=document.getElementById("ruler");if(r)r.remove();}document.body.classList.toggle("resv",!!app.querySelector(".kr"));document.body.classList.toggle("off",!app.querySelector("#rnd"));if(!app.querySelector("#rv"))dim(false);if(!app.querySelector("#f")){document.body.classList.remove("asking");document.getElementById("redv").style.opacity=0;}};
 new MutationObserver(sync).observe(app,{childList:true});
 const pixIcon=(rows,px=3)=>`<svg width="${rows[0].length*px}" height="${rows.length*px}" viewBox="0 0 ${rows[0].length} ${rows.length}" shape-rendering="crispEdges" fill="currentColor" aria-hidden="true">${rows.map((r,y)=>[...r].map((c,x)=>c==="X"?`<rect x="${x}" y="${y}" width="1" height="1"/>`:"").join("")).join("")}</svg>`;
 const ICON_ON=["....X......","...XX...X..","XXXXX....X.","XXXXX.X..X.","XXXXX.X..X.","XXXXX....X.","...XX...X..","....X......"];
