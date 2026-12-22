@@ -11,10 +11,17 @@ const key = process.env.GEMINI_API_KEY;
 const groqKey = process.env.GROQ_API_KEY;   // optional second provider, used when Gemini is out of quota
 const ghToken = process.env.GITHUB_TOKEN;   // GitHub Models: free, uses the workflow's built-in token
 if (!key && !groqKey && !ghToken) throw new Error("No AI key is set (GEMINI_API_KEY, GROQ_API_KEY or GITHUB_TOKEN)");
-const date = new Date().toLocaleDateString("en-CA", { timeZone: "Europe/London" });
+// Runs in the evening write TOMORROW'S dive (so a new one is ready at midnight London time); morning runs fill in today's if it is missing
+const londonNow = new Date(new Date().toLocaleString("en-US", { timeZone: "Europe/London" }));
+const today = new Date().toLocaleDateString("en-CA", { timeZone: "Europe/London" });
+const date = londonNow.getHours() >= 12 ? new Date(Date.parse(today + "T12:00:00Z") + 864e5).toISOString().slice(0, 10) : today;
+const outFile = date === today ? "daily.json" : "daily-next.json";
+const readJ = (f) => { try { return JSON.parse(readFileSync(f, "utf8")); } catch { return null; } };
+// after midnight the pre-made day (daily-next.json) becomes today's file
+{ const nx = readJ("daily-next.json"), cur = readJ("daily.json"); if (nx && nx.date === today && (!cur || cur.date !== today)) { writeFileSync("daily.json", JSON.stringify(nx)); console.log(`Promoted daily-next.json to daily.json for ${today}`); } }
 // Several scheduled attempts a day: if today's file is already complete, there is nothing to do (a manual run, FORCE=1, still redoes it)
-if (!process.env.FORCE && existsSync("daily.json")) {
-  try { const d = JSON.parse(readFileSync("daily.json", "utf8")); if (d.date === date && (d.questions || []).length >= 8) { console.log(`Today's questions (${d.questions.length}) are already saved, nothing to do`); process.exit(0); } } catch {}
+if (!process.env.FORCE && existsSync(outFile)) {
+  try { const d = JSON.parse(readFileSync(outFile, "utf8")); if (d.date === date && (d.questions || []).length >= 8) { console.log(`Today's questions (${d.questions.length}) are already saved, nothing to do`); process.exit(0); } } catch {}
 }
 
 const str = { type: "string" };
@@ -127,6 +134,7 @@ For each question: t = the subject name exactly as written; tp = the chosen topi
 a = as many correct answers as you can, at least 20. names[0] is the display name, followed by
 synonyms, abbreviations, plurals and British and American spellings. Only include answers that are definitely correct.
 pts is 20, 40, 60, 80 or 100, higher for answers students are less likely to think of.
+Optional "Too clever" answer: if (and only if) the question has an answer that students wrongly believe is obscure but that nearly everybody actually gives (a "too clever by half" answer that sounds like a rare, impressive pick), include it with pts 10. At most ONE answer per question may have pts 10; most questions should have none.
 ${subs.map((subject) => `
 SUBJECT "${subject}"
  Topic list (pick ONE, stay strictly inside it, never any other topic of the subject): ${(SPEC[subject] || []).join(" | ")}
@@ -242,11 +250,14 @@ async function ask(input) {
   throw new Error(`All AI providers failed. Last error: ${last}`);
 }
 
-function normTiers(q){   // every question: at least one answer per rank, and exactly one 100 (the abyss)
-  const T=[20,40,60,80,100],c=T.map(t=>q.a.filter(a=>a.pts===t).length);
-  if(q.a.length<5)return;
-  if(!c.includes(0)){if(c[4]>1)q.a.filter(a=>a.pts===100).slice(0,-1).forEach(a=>{a.pts=80;});return;}
-  const s=q.a.map((a,i)=>[a,i]).sort((x,y)=>x[0].pts-y[0].pts||x[1]-y[1]).map(x=>x[0]),m=s.length-1;
+function normTiers(q){   // every question: at least one answer per rank, and exactly one 100 (the abyss); one optional "Too clever" answer (pts 10, tc:1) sits outside the tiers
+  let seenTc=false;
+  for(const a of q.a){if(a.pts===10&&!seenTc){seenTc=true;a.tc=1;}else if(a.pts<20){a.pts=20;delete a.tc;}}
+  const A=q.a.filter(a=>!a.tc);
+  const T=[20,40,60,80,100],c=T.map(t=>A.filter(a=>a.pts===t).length);
+  if(A.length<5)return;
+  if(!c.includes(0)){if(c[4]>1)A.filter(a=>a.pts===100).slice(0,-1).forEach(a=>{a.pts=80;});return;}
+  const s=A.map((a,i)=>[a,i]).sort((x,y)=>x[0].pts-y[0].pts||x[1]-y[1]).map(x=>x[0]),m=s.length-1;
   let c1=Math.max(1,Math.round(m*.35)),c2=Math.max(c1+1,Math.round(m*.6)),c3=Math.max(c2+1,Math.round(m*.8));
   c3=Math.min(c3,m-1);c2=Math.min(c2,c3-1);c1=Math.min(c1,c2-1);
   s.forEach((a,i)=>{a.pts=i===m?100:i<c1?20:i<c2?40:i<c3?60:80;});
@@ -299,5 +310,5 @@ const covered = new Set(all.map((q) => q.t)).size;
 if (covered < 1) throw new Error("No subject produced questions, keeping yesterday's file");   // a smaller set is fine: the game tops up from its built-in questions
 
 writeFileSync("daily-history.json", JSON.stringify([...history, ...all.map((q) => ({ d: date, t: q.t, p: q.p }))].slice(-2000)));
-writeFileSync("daily.json", JSON.stringify({ date, via: used_by, skipped: subjects.length - covered, questions: all }));
+writeFileSync(outFile, JSON.stringify({ date, via: used_by, skipped: subjects.length - covered, questions: all }));
 console.log(`Saved ${all.length} questions across ${covered} subjects for ${date}. Providers used: ${JSON.stringify(used_by)}`);
