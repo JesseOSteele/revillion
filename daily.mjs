@@ -134,7 +134,7 @@ SUBJECT "${subject}"
 Reply with JSON only, in exactly this shape, with ${subs.length * PER} question${subs.length * PER > 1 ? "s" : ""} in total:
 {"questions":[{"t":"Subject name","tp":"Topic from the list","p":"Name any ...","a":[{"names":["Display name","synonym"],"pts":20}]}]}`;
 
-const models = ["gemini-3.5-flash", "gemini-2.5-flash", "gemini-2.5-flash-lite"];   // the later ones are fallbacks
+const models = ["gemini-3.5-flash", "gemini-3.5-flash-lite"];   // the later one is a fallback (the 2.5 models are closed to new keys)
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 async function askGemini(input) {
   let lastErr = "";
@@ -165,7 +165,7 @@ async function askGemini(input) {
       console.log(`${lastErr}. Retrying in ${Math.round(wait / 1000)}s (attempt ${attempt}/3)`);
       await sleep(wait);
     }
-    console.log(`Giving up on ${model}, trying the next model if there is one`);
+    console.log(`Giving up on ${model} (${lastErr.slice(0, 200)}), trying the next model if there is one`);
   }
   throw new Error(`Gemini failed: ${lastErr}`);
 }
@@ -208,8 +208,11 @@ async function askGitHub(input) {
           headers: { Authorization: `Bearer ${ghToken}`, "Content-Type": "application/json", Accept: "application/vnd.github+json" },
           body: JSON.stringify({ model, messages: [{ role: "user", content: input }], response_format: { type: "json_object" }, temperature: 0.7 }),
         });
-        if (res.ok) return (await res.json()).choices[0].message.content;
-        lastErr = `github ${model} ${res.status}: ${(await res.text()).slice(0, 300)}`;
+        const body = await res.text();
+        if (res.ok) {
+          try { return JSON.parse(body).choices[0].message.content; }
+          catch { lastErr = `github ${model} ${res.status} ${res.headers.get("content-type")} was not JSON: ${body.slice(0, 200)}`; }
+        } else lastErr = `github ${model} ${res.status}: ${body.slice(0, 300)}`;
         if (res.status !== 429 && res.status < 500) break;
       } catch (e) {
         lastErr = `github ${model} network error: ${e.message}`;
