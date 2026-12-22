@@ -148,3 +148,11 @@
 - **ACCEPT** · Geography · "Name any sovereign country located in Asia." → **laos** (reported 1x)  
   Laos (officially the Lao People's Democratic Republic) is a sovereign country located in Southeast Asia.  
   Add: Laos, Lao People's Democratic Republic, Lao PDR
+
+## 2026-12-22
+
+- **ACCEPT** · History (Edexcel) · "Elizabethan England: name any crime, punishment or type of poor person" → **ear drilling** (reported 1x)  
+  Ear boring or drilling (having a hole bored through the ear with a hot iron) was a legal punishment for vagrancy introduced under the 1572 Vagabonds Act in Elizabethan England.  
+  Add: Ear drilling, Ear boring, Boring through the ear, Drilling through the ear
+- **REJECT** · History (Edexcel) · "Elizabethan England: name any religious term, group or law" → **the poor law** (reported 1x)  
+  The Poor Law is social legislation dealing with poverty and poor relief, not a religious term, group, or law.
