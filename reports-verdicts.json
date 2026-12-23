@@ -596,5 +596,20 @@
   "verdict": "reject",
   "reason": "The Poor Law is social legislation dealing with poverty and poor relief, not a religious term, group, or law.",
   "names": []
+ },
+ {
+  "d": "2026-12-23",
+  "subject": "English Literature (AQA)",
+  "q": "Name any object, prop, item, or physical piece of evidence mentioned or used in J. Priestley's play 'An Inspector Calls'.",
+  "a": "telephone",
+  "count": 1,
+  "verdict": "accept",
+  "reason": "The telephone is a vital prop used onstage in 'An Inspector Calls', notably used by Mr Birling to call the Chief Constable/infirmary and ringing dramatically at the end of the play.",
+  "names": [
+   "Telephone",
+   "Phone",
+   "The telephone",
+   "The phone"
+  ]
  }
 ]

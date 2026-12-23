@@ -156,3 +156,9 @@
   Add: Ear drilling, Ear boring, Boring through the ear, Drilling through the ear
 - **REJECT** · History (Edexcel) · "Elizabethan England: name any religious term, group or law" → **the poor law** (reported 1x)  
   The Poor Law is social legislation dealing with poverty and poor relief, not a religious term, group, or law.
+
+## 2026-12-23
+
+- **ACCEPT** · English Literature (AQA) · "Name any object, prop, item, or physical piece of evidence mentioned or used in J. Priestley's play 'An Inspector Calls'." → **telephone** (reported 1x)  
+  The telephone is a vital prop used onstage in 'An Inspector Calls', notably used by Mr Birling to call the Chief Constable/infirmary and ringing dramatically at the end of the play.  
+  Add: Telephone, Phone, The telephone, The phone
