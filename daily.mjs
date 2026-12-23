@@ -134,7 +134,7 @@ For each question: t = the subject name exactly as written; tp = the chosen topi
 a = as many correct answers as you can, at least 20. names[0] is the display name, followed by
 synonyms, abbreviations, plurals and British and American spellings. Only include answers that are definitely correct.
 pts is 20, 40, 60, 80 or 100, higher for answers students are less likely to think of.
-Optional "Too clever" answer: if (and only if) the question has an answer that students wrongly believe is obscure but that nearly everybody actually gives (a "too clever by half" answer that sounds like a rare, impressive pick), include it with pts 10. At most ONE answer per question may have pts 10; most questions should have none.
+Optional "Too clever" answer: if (and only if) the question has an answer that students wrongly believe is obscure but that nearly everybody actually gives (a "too clever by half" answer that sounds like a rare, impressive pick), include it with pts 30. At most ONE answer per question may have pts 30; most questions should have none.
 ${subs.map((subject) => `
 SUBJECT "${subject}"
  Topic list (pick ONE, stay strictly inside it, never any other topic of the subject): ${(SPEC[subject] || []).join(" | ")}
@@ -250,9 +250,9 @@ async function ask(input) {
   throw new Error(`All AI providers failed. Last error: ${last}`);
 }
 
-function normTiers(q){   // every question: at least one answer per rank, and exactly one 100 (the abyss); one optional "Too clever" answer (pts 10, tc:1) sits outside the tiers
+function normTiers(q){   // every question: at least one answer per rank, and exactly one 100 (the abyss); one optional "Too clever" answer (pts 30, tc:1) sits outside the tiers
   let seenTc=false;
-  for(const a of q.a){if(a.pts===10&&!seenTc){seenTc=true;a.tc=1;}else if(a.pts<20){a.pts=20;delete a.tc;}}
+  for(const a of q.a){if(a.pts===30&&!seenTc){seenTc=true;a.tc=1;}else if(a.pts===30||a.pts<20){a.pts=20;}}
   const A=q.a.filter(a=>!a.tc);
   const T=[20,40,60,80,100],c=T.map(t=>A.filter(a=>a.pts===t).length);
   if(A.length<5)return;
