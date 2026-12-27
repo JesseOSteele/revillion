@@ -3,6 +3,8 @@
 import { readFileSync, statSync } from "node:fs";
 const { YT_CLIENT_ID: id, YT_CLIENT_SECRET: secret, YT_REFRESH_TOKEN: refresh } = process.env;
 if (!id || !secret || !refresh) { console.log("YouTube secrets not set, skipping the upload"); process.exit(0); }
+import { alreadyUploaded, markUploaded } from "./uploaded.mjs";
+if (alreadyUploaded("youtube")) { console.log("Already uploaded today, skipping (set FORCE_UPLOAD to post again)"); process.exit(0); }
 const meta = JSON.parse(readFileSync((process.env.CLIP_DIR || "shorts/out") + "/meta.json", "utf8")), file = (process.env.CLIP_DIR || "shorts/out") + "/revillion-short.mp4";
 const tok = await (await fetch("https://oauth2.googleapis.com/token", { method: "POST", headers: { "content-type": "application/x-www-form-urlencoded" }, body: new URLSearchParams({ client_id: id, client_secret: secret, refresh_token: refresh, grant_type: "refresh_token" }) })).json();
 if (!tok.access_token) { console.log("Could not get a YouTube access token:", tok.error || "unknown", tok.error_description || ""); process.exit(1); }
@@ -14,4 +16,5 @@ const up = await fetch(start.headers.get("location"), { method: "PUT", headers: 
 const out = await up.json().catch(() => ({}));
 if (!up.ok) { console.log("Upload failed:", up.status, JSON.stringify(out).slice(0, 400)); process.exit(1); }
 console.log(`Uploaded https://youtu.be/${out.id} (status: ${out.status && out.status.privacyStatus})`);
+markUploaded("youtube");
 if (out.status && out.status.privacyStatus !== "public") console.log("Note: it is private because the YouTube API project has not passed Google's audit yet. Make it public in YouTube Studio.");

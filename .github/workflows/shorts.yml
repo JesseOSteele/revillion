@@ -3,6 +3,11 @@ on:
   schedule:
     - cron: "40 16 * * *"   # 16:40 UTC every day, after pupils are out of school
   workflow_dispatch:        # adds a "Run workflow" button
+    inputs:
+      force_upload:
+        description: "Upload again even if today's clips were already posted"
+        type: boolean
+        default: false
 
 permissions:
   contents: write   # lets the job publish the clip as a GitHub release
@@ -44,6 +49,7 @@ jobs:
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
           YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+          FORCE_UPLOAD: ${{ inputs.force_upload }}
         run: |
           node shorts/upload-youtube.mjs
           CLIP_DIR=shorts/out-b node shorts/upload-youtube.mjs
@@ -52,9 +58,20 @@ jobs:
         env:
           IG_USER_ID: ${{ secrets.IG_USER_ID }}
           IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          FORCE_UPLOAD: ${{ inputs.force_upload }}
         run: |
           node shorts/upload-instagram.mjs
           CLIP_DIR=shorts/out-b node shorts/upload-instagram.mjs
+      - name: Remember what was uploaded today
+        run: |
+          git config user.name "revillion-bot"
+          git config user.email "revillion-bot@users.noreply.github.com"
+          git add shorts/uploaded.json || true
+          if ! git diff --cached --quiet; then
+            git commit -m "Shorts uploaded"
+            git pull --rebase
+            git push
+          fi
       - name: Keep the clip as a run artifact too
         uses: actions/upload-artifact@v4
         with:

@@ -3,6 +3,8 @@
 import { readFileSync, statSync } from "node:fs";
 const { IG_USER_ID: uid, IG_ACCESS_TOKEN: token } = process.env;
 if (!uid || !token) { console.log("Instagram secrets not set, skipping the upload"); process.exit(0); }
+import { alreadyUploaded, markUploaded } from "./uploaded.mjs";
+if (alreadyUploaded("instagram")) { console.log("Already uploaded today, skipping (set FORCE_UPLOAD to post again)"); process.exit(0); }
 // Tokens made with "Instagram login" start with IG and use graph.instagram.com; Facebook-login tokens start with EA and use graph.facebook.com
 const HOST = token.startsWith("IG") ? "graph.instagram.com" : "graph.facebook.com";
 const V = "v21.0", file = (process.env.CLIP_DIR || "shorts/out") + "/revillion-short.mp4", meta = JSON.parse(readFileSync((process.env.CLIP_DIR || "shorts/out") + "/meta.json", "utf8"));
@@ -31,3 +33,4 @@ if (status !== "FINISHED") fail("Instagram took too long to process the video, s
 const p = await j(await fetch(`https://${HOST}/${V}/${uid}/media_publish`, { method: "POST", body: new URLSearchParams({ creation_id: c.id, access_token: token }) }));
 if (!p.id) fail("Could not publish the Reel:", p);
 console.log("Published the Reel, media id " + p.id);
+markUploaded("instagram");
