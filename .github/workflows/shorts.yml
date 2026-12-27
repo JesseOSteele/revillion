@@ -1,0 +1,41 @@
+name: Daily short
+on:
+  schedule:
+    - cron: "40 16 * * *"   # 16:40 UTC every day, after pupils are out of school
+  workflow_dispatch:        # adds a "Run workflow" button
+
+permissions:
+  contents: write   # lets the job publish the clip as a GitHub release
+
+jobs:
+  short:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22 }
+      - name: Install a browser and ffmpeg
+        run: |
+          npm i --no-save playwright
+          npx playwright install --with-deps chromium
+          sudo apt-get install -y ffmpeg
+      - name: Record and edit the clip
+        run: |
+          (python3 -m http.server 8765 >/dev/null 2>&1 &)
+          sleep 2
+          bash shorts/make.sh
+      - name: Publish it as the latest short
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete latest-short --yes --cleanup-tag || true
+          gh release create latest-short shorts/out/revillion-short.mp4 \
+            --title "$(cat shorts/out/title.txt)" \
+            --notes "$(cat shorts/out/description.txt)"
+      - name: Keep the clip as a run artifact too
+        uses: actions/upload-artifact@v4
+        with:
+          name: revillion-short
+          path: shorts/out/revillion-short.mp4
+          retention-days: 7
