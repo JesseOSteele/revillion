@@ -13,27 +13,46 @@ const overlay = (id, html, css) => pg.evaluate(([id, html, css]) => { document.g
 const clear = (id) => pg.evaluate((id) => document.getElementById(id)?.remove(), id);
 await pg.addStyleTag({ content: "#hb,#betatag{display:none!important}" });
 const t0 = Date.now();                                                   // the clip starts here
-await overlay("hook", `<div style="font-size:2.3rem;line-height:1.1">CAN YOU NAME THE<br>RAREST ANSWER?</div><div style="margin-top:12px;font-size:1rem;letter-spacing:.3em;color:#2fd8ff;text-shadow:none">FREE GCSE REVISION</div>`, "top:0;bottom:0;padding-top:30vh;background:#050d1cd0;");
+const day = Math.floor(Date.now() / 864e5);
+const HOOKS = [
+  ["POV: YOU FOUND KRILLION", "BUT FOR GCSE REVISION"],
+  ["REVISION, BUT YOU'RE", "A SUBMARINE"],
+  ["CAN YOU NAME THE", "RAREST ANSWER?"],
+  ["A TEACHER MADE THIS", "REVISION GAME"],
+  ["POV: REVISION THAT", "ISN'T BORING"],
+  ["THE RAREST CORRECT", "ANSWER WINS"],
+  ["NAME ANY... 25 SECONDS", "GO!"],
+  ["OBVIOUS ANSWERS BARELY", "MOVE YOU. TRY THIS"],
+];
+const ENDS = ["CAN YOU GO DEEPER?", "BEAT MY DEPTH", "NEW DIVE EVERY DAY", "TRY TODAY'S DIVE"];
+const [h1, h2] = HOOKS[day % HOOKS.length], endLine = ENDS[day % ENDS.length];
+await overlay("hook", `<div style="font-size:2.1rem;line-height:1.15;padding:0 14px">${h1}<br>${h2}</div><div style="margin-top:14px;font-size:1rem;letter-spacing:.3em;color:#2fd8ff;text-shadow:none">FREE · GCSE · NEW DIVE DAILY</div>`, "top:0;bottom:0;padding-top:30vh;background:#050d1cd0;");
 await pg.waitForTimeout(2600); await clear("hook");
 await overlay("url", "revillion.uk", "top:10px;font-size:1.05rem;letter-spacing:.14em;opacity:.9;");
+// Maths is never the first question: put a non-Maths question first (ask is a global function, so wrapping it works)
+await pg.evaluate(() => { const oa = ask; window.ask = function () { if (G && G.n === 0 && !G._clip) { G._clip = 1; const ok = G.ids.filter(i => !/Maths/.test(G.qs[i].t)), no = G.ids.filter(i => /Maths/.test(G.qs[i].t)); if (ok.length) G.ids = ok.concat(no); } return oa.apply(this, arguments); }; });
 await pg.click("#day");
 const targets = [3, 5, 6];   // Schooler, Deep cut, One in a Revillion: the dive gets deeper every question
 let first = "";
 for (const target of targets) {
+  await pg.waitForFunction(() => document.getElementById("in") && document.getElementById("cdn"), null, { timeout: 20000 });
+  const info = await pg.evaluate((target) => { const q = G.qs[G.ids[G.n]]; const all = q.a.filter(x => !x.tc), nice = all.filter(x => x.name.length >= 5 && !/^[\d\s.\-+]+$/.test(x.name)), pool = nice.length ? nice : all; const a = [...pool].sort((x, y) => Math.abs(rankIdx(x.pts) - target) - Math.abs(rankIdx(y.pts) - target))[0]; return { name: a.name, p: q.p, t: q.t, common: [...all].sort((x, y) => x.pts - y.pts)[0].name }; }, target);
+  console.log("q", info.t, info.name); if (!first) first = info.p;
+  await overlay("cap", `<div style="font-size:1.05rem;letter-spacing:.08em">EVERYONE SAYS<br><span style="font-size:1.5rem;color:#ffd166">“${info.common.toUpperCase()}”</span></div>`, "bottom:150px;");
   await pg.waitForFunction(() => { const i = document.getElementById("in"), c = document.getElementById("cdn"); return i && c && !c.offsetParent; }, null, { timeout: 20000 });
   await pg.waitForTimeout(400);
-  const info = await pg.evaluate((target) => { const q = G.qs[G.ids[G.n]]; const all = q.a.filter(x => !x.tc), nice = all.filter(x => x.name.length >= 5 && !/^[\d\s.\-+]+$/.test(x.name)), pool = nice.length ? nice : all; const a = [...pool].sort((x, y) => Math.abs(rankIdx(x.pts) - target) - Math.abs(rankIdx(y.pts) - target))[0]; return { name: a.name, p: q.p, t: q.t }; }, target);
-  console.log("q", info.t, info.name); if (!first) first = info.p;
   await pg.type("#in", info.name, { delay: 85 });
   await pg.waitForTimeout(500);
   await pg.press("#in", "Enter");
+  await clear("cap");
   await pg.waitForFunction(() => document.getElementById("sinkans"), null, { timeout: 8000 }).catch(() => {});
   await pg.waitForFunction(() => !document.getElementById("sinkans"), null, { timeout: 15000 });
   await pg.waitForTimeout(1400);
   await pg.keyboard.press("Enter");
+  await clear("cap");
 }
 const depth = await pg.evaluate(() => depthNow());
-await overlay("end", `<div style="background:#050d1ce8;position:fixed;inset:0;z-index:-1"></div><div style="padding-top:26vh"><div style="font-size:1.2rem;letter-spacing:.3em;color:#2fd8ff;text-shadow:none">I DIVED</div><div style="font-size:4.4rem;line-height:1.1">${depth}m</div><div style="margin-top:26px;font-size:1.7rem">CAN YOU GO DEEPER?</div><div style="margin-top:34px;font-size:2rem;color:#ff5c8a;text-shadow:none">revillion.uk</div></div>`, "inset:0;");
+await overlay("end", `<div style="background:#050d1ce8;position:fixed;inset:0;z-index:-1"></div><div style="padding-top:26vh"><div style="font-size:1.2rem;letter-spacing:.3em;color:#2fd8ff;text-shadow:none">I DIVED</div><div style="font-size:4.4rem;line-height:1.1">${depth}m</div><div style="margin-top:26px;font-size:1.7rem">${endLine}</div><div style="margin-top:34px;font-size:2rem;color:#ff5c8a;text-shadow:none">revillion.uk</div></div>`, "inset:0;");
 await pg.waitForTimeout(3800);
 const secs = (Date.now() - t0) / 1000;
 const video = pg.video();
