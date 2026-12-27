@@ -33,11 +33,11 @@ await overlay("url", "revillion.uk", "top:10px;font-size:1.05rem;letter-spacing:
 await pg.evaluate(() => { const oa = ask; window.ask = function () { if (G && G.n === 0 && !G._clip) { G._clip = 1; const ok = G.ids.filter(i => !/Maths/.test(G.qs[i].t)), no = G.ids.filter(i => /Maths/.test(G.qs[i].t)); if (ok.length) G.ids = ok.concat(no); } return oa.apply(this, arguments); }; });
 await pg.click("#day");
 const targets = [3, 5, 6];   // Schooler, Deep cut, One in a Revillion: the dive gets deeper every question
-let first = "";
+let first = "", firstSubject = "", firstCommon = "";
 for (const target of targets) {
   await pg.waitForFunction(() => document.getElementById("in") && document.getElementById("cdn"), null, { timeout: 20000 });
   const info = await pg.evaluate((target) => { const q = G.qs[G.ids[G.n]]; const all = q.a.filter(x => !x.tc), nice = all.filter(x => x.name.length >= 5 && !/^[\d\s.\-+]+$/.test(x.name)), pool = nice.length ? nice : all; const a = [...pool].sort((x, y) => Math.abs(rankIdx(x.pts) - target) - Math.abs(rankIdx(y.pts) - target))[0]; return { name: a.name, p: q.p, t: q.t, common: [...all].sort((x, y) => x.pts - y.pts)[0].name }; }, target);
-  console.log("q", info.t, info.name); if (!first) first = info.p;
+  console.log("q", info.t, info.name); if (!first) { first = info.p; firstSubject = info.t.replace(/\s*\(.*\)/, ""); firstCommon = info.common; }
   await overlay("cap", `<div style="font-size:1.05rem;letter-spacing:.08em">EVERYONE SAYS<br><span style="font-size:1.5rem;color:#ffd166">“${info.common.toUpperCase()}”</span></div>`, "bottom:150px;");
   await pg.waitForFunction(() => { const i = document.getElementById("in"), c = document.getElementById("cdn"); return i && c && !c.offsetParent; }, null, { timeout: 20000 });
   await pg.waitForTimeout(400);
@@ -58,6 +58,24 @@ const secs = (Date.now() - t0) / 1000;
 const video = pg.video();
 await ctx.close(); await b.close();
 const path = await video.path();
-const title = (first.replace(/\.$/, "") + " (GCSE revision game) #shorts").slice(0, 100);
-writeFileSync(`${out}/meta.json`, JSON.stringify({ video: path, secs, depth, title, description: `${first}\n\nA free daily GCSE revision game: name any... in 25 seconds, and the rarer your answer, the deeper you dive. Play today's dive at https://revillion.uk\n\n#GCSE #revision #gcserevision #studywithme #shorts` }, null, 1));
-console.log("saved", path, secs.toFixed(1) + "s", depth + "m");
+// short, varied titles and descriptions (picked by day, so no two days in a row match)
+const pick = (arr, k = 0) => arr[(day + k) % arr.length];
+const TITLES = [
+  `How deep can you dive? 🤿`, `${firstSubject} revision, but it's a game`, `Name any ${firstSubject} thing. Go.`, `Everyone says "${firstCommon}". You?`,
+  `This ${firstSubject} answer sank ${depth}m`, `I dived ${depth}m on ${firstSubject}`, `Revision, but you're a submarine`, `Can you beat ${depth}m?`,
+  `GCSE ${firstSubject} in 25 seconds`, `The rarest answer wins`, `Bet you can't name this`, `Rarer answer = deeper dive`,
+];
+const INTROS = [
+  `Today's question: ${first}`, `Can you name one? ${first}`, `${first}\nEveryone says "${firstCommon}". Be different.`, `Revision that feels like a game. ${first}`,
+  `Name any... in 25 seconds. ${first}`, `${first}\nHow deep did I get? ${depth}m.`,
+];
+const OUTROS = [
+  `The rarer your answer, the deeper you dive. Free, with a new dive every day: https://revillion.uk`, `Free GCSE revision game. Play today's dive at https://revillion.uk`,
+  `New dive every day, free, no sign-up needed: https://revillion.uk`, `Try to beat ${depth}m at https://revillion.uk (free)`,
+];
+const TAGS = [["#GCSE", "#revision", "#shorts"], ["#GCSE", "#gcserevision", "#studytok", "#shorts"], ["#GCSE", "#studywithme", "#revisiontips", "#shorts"], ["#GCSE", "#examprep", "#quiz", "#shorts"], ["#GCSE", "#revision", "#ukstudents", "#shorts"]];
+const title = pick(TITLES).slice(0, 60);
+const tags = pick(TAGS, 2).join(" ");
+const description = `${pick(INTROS, 1)}\n\n${pick(OUTROS, 3)}\n\n${tags}`;
+writeFileSync(`${out}/meta.json`, JSON.stringify({ video: path, secs, depth, title, description, caption: description.replace(" #shorts", "") }, null, 1));
+console.log("saved", path, secs.toFixed(1) + "s", depth + "m", "|", title);

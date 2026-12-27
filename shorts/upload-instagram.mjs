@@ -1,0 +1,29 @@
+// Publishes shorts/out/revillion-short.mp4 as an Instagram Reel. Needs two secrets: IG_USER_ID and IG_ACCESS_TOKEN.
+// Without them it says so and exits, so the rest of the job still works.
+import { readFileSync, statSync } from "node:fs";
+const { IG_USER_ID: uid, IG_ACCESS_TOKEN: token } = process.env;
+if (!uid || !token) { console.log("Instagram secrets not set, skipping the upload"); process.exit(0); }
+const V = "v21.0", file = "shorts/out/revillion-short.mp4", meta = JSON.parse(readFileSync("shorts/out/meta.json", "utf8"));
+const j = async (r) => { const t = await r.text(); try { return JSON.parse(t); } catch { return { raw: t.slice(0, 300) }; } };
+const fail = (msg, o) => { console.log(msg, JSON.stringify(o).slice(0, 500)); process.exit(1); };
+// 1. create a Reel container that we will upload into
+const c = await j(await fetch(`https://graph.facebook.com/${V}/${uid}/media`, { method: "POST", body: new URLSearchParams({ media_type: "REELS", upload_type: "resumable", caption: meta.caption, share_to_feed: "true", access_token: token }) }));
+if (!c.id) fail("Could not create the Reel container:", c);
+// 2. send the video file
+const size = statSync(file).size;
+const u = await j(await fetch(`https://rupload.facebook.com/ig-api-upload/${V}/${c.id}`, { method: "POST", headers: { Authorization: "OAuth " + token, offset: "0", file_size: String(size) }, body: readFileSync(file) }));
+if (u.success === false || u.error) fail("Upload to Instagram failed:", u);
+// 3. wait while Instagram processes it (up to 5 minutes)
+let status = "";
+for (let i = 0; i < 30; i++) {
+  await new Promise((r) => setTimeout(r, 10000));
+  const s = await j(await fetch(`https://graph.facebook.com/${V}/${c.id}?fields=status_code,status&access_token=${encodeURIComponent(token)}`));
+  status = s.status_code || "";
+  if (status === "FINISHED") break;
+  if (status === "ERROR" || status === "EXPIRED") fail("Instagram could not process the video:", s);
+}
+if (status !== "FINISHED") fail("Instagram took too long to process the video, status:", { status });
+// 4. publish
+const p = await j(await fetch(`https://graph.facebook.com/${V}/${uid}/media_publish`, { method: "POST", body: new URLSearchParams({ creation_id: c.id, access_token: token }) }));
+if (!p.id) fail("Could not publish the Reel:", p);
+console.log("Published the Reel, media id " + p.id);
