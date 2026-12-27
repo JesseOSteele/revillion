@@ -14,13 +14,15 @@ if (!c.id) fail("Could not create the Reel container:", c);
 // 2. send the video file
 const size = statSync(file).size;
 const u = await j(await fetch(`https://rupload.facebook.com/ig-api-upload/${V}/${c.id}`, { method: "POST", headers: { Authorization: "OAuth " + token, offset: "0", file_size: String(size) }, body: readFileSync(file) }));
+console.log("Upload response:", JSON.stringify(u).slice(0, 300));
 if (u.success === false || u.error) fail("Upload to Instagram failed:", u);
 // 3. wait while Instagram processes it (up to 5 minutes)
 let status = "";
-for (let i = 0; i < 30; i++) {
+for (let i = 0; i < 60; i++) {   // up to 10 minutes
   await new Promise((r) => setTimeout(r, 10000));
-  const s = await j(await fetch(`https://${HOST}/${V}/${c.id}?fields=status_code,status&access_token=${encodeURIComponent(token)}`));
+  const s = await j(await fetch(`https://${HOST}/${V}/${c.id}?fields=status_code,status,video_status&access_token=${encodeURIComponent(token)}`));
   status = s.status_code || "";
+  console.log(`poll ${i + 1}:`, JSON.stringify(s).slice(0, 300));
   if (status === "FINISHED") break;
   if (status === "ERROR" || status === "EXPIRED") fail("Instagram could not process the video:", s);
 }
