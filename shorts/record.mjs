@@ -15,10 +15,10 @@ await pg.addStyleTag({ content: "#hb,#betatag{display:none!important}" });
 const t0 = Date.now();                                                   // the clip starts here
 const day = Math.floor(Date.now() / 864e5);
 const HOOKS = [
-  ["POV: YOU FOUND KRILLION", "BUT FOR GCSE REVISION"],
+  ["POV: YOU FOUND A GCSE", "REVISION GAME THAT SLAPS"],
   ["REVISION, BUT YOU'RE", "A SUBMARINE"],
   ["CAN YOU NAME THE", "RAREST ANSWER?"],
-  ["A TEACHER MADE THIS", "REVISION GAME"],
+  ["REVISION YOU ACTUALLY", "WANT TO DO"],
   ["POV: REVISION THAT", "ISN'T BORING"],
   ["THE RAREST CORRECT", "ANSWER WINS"],
   ["NAME ANY... 25 SECONDS", "GO!"],
