@@ -15,7 +15,9 @@ const c = await j(await fetch(`https://${HOST}/${V}/${uid}/media`, { method: "PO
 if (!c.id) fail("Could not create the Reel container:", c);
 // 2. send the video file
 const size = statSync(file).size;
-const u = await j(await fetch(`https://rupload.facebook.com/ig-api-upload/${V}/${c.id}`, { method: "POST", headers: { Authorization: "OAuth " + token, offset: "0", file_size: String(size) }, body: readFileSync(file) }));
+const target = c.uri || `https://rupload.facebook.com/ig-api-upload/${V}/${c.id}`;   // Instagram tells us where to send the file
+console.log("Create response keys:", Object.keys(c).join(","), "| uploading", size, "bytes");
+const u = await j(await fetch(target, { method: "POST", headers: { Authorization: "OAuth " + token, offset: "0", file_size: String(size), "content-type": "application/octet-stream" }, body: readFileSync(file) }));
 console.log("Upload response:", JSON.stringify(u).slice(0, 300));
 if (u.success === false || u.error) fail("Upload to Instagram failed:", u);
 // 3. wait while Instagram processes it (up to 5 minutes)
