@@ -5,7 +5,7 @@ const { IG_USER_ID: uid, IG_ACCESS_TOKEN: token } = process.env;
 if (!uid || !token) { console.log("Instagram secrets not set, skipping the upload"); process.exit(0); }
 // Tokens made with "Instagram login" start with IG and use graph.instagram.com; Facebook-login tokens start with EA and use graph.facebook.com
 const HOST = token.startsWith("IG") ? "graph.instagram.com" : "graph.facebook.com";
-const V = "v21.0", file = "shorts/out/revillion-short.mp4", meta = JSON.parse(readFileSync("shorts/out/meta.json", "utf8"));
+const V = "v21.0", file = (process.env.CLIP_DIR || "shorts/out") + "/revillion-short.mp4", meta = JSON.parse(readFileSync((process.env.CLIP_DIR || "shorts/out") + "/meta.json", "utf8"));
 const j = async (r) => { const t = await r.text(); try { return JSON.parse(t); } catch { return { raw: t.slice(0, 300) }; } };
 const fail = (msg, o) => { console.log(msg, JSON.stringify(o).slice(0, 500)); process.exit(1); };
 // 1. create a Reel container that we will upload into

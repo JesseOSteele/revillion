@@ -24,7 +24,8 @@ jobs:
         run: |
           (python3 -m http.server 8765 >/dev/null 2>&1 &)
           sleep 2
-          bash shorts/make.sh
+          bash shorts/make.sh a
+          bash shorts/make.sh b
       - name: Publish it as the latest short
         env:
           GH_TOKEN: ${{ github.token }}
@@ -33,22 +34,32 @@ jobs:
           gh release create latest-short shorts/out/revillion-short.mp4 \
             --title "$(cat shorts/out/title.txt)" \
             --notes "$(cat shorts/out/description.txt)"
+          gh release delete latest-short-b --yes --cleanup-tag || true
+          gh release create latest-short-b shorts/out-b/revillion-short.mp4 \
+            --title "$(cat shorts/out-b/title.txt)" \
+            --notes "$(cat shorts/out-b/description.txt)"
       - name: Upload to YouTube (skipped until the three YT_ secrets are set)
         continue-on-error: true
         env:
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
           YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
-        run: node shorts/upload-youtube.mjs
+        run: |
+          node shorts/upload-youtube.mjs
+          CLIP_DIR=shorts/out-b node shorts/upload-youtube.mjs
       - name: Post to Instagram (skipped until IG_USER_ID and IG_ACCESS_TOKEN are set)
         continue-on-error: true
         env:
           IG_USER_ID: ${{ secrets.IG_USER_ID }}
           IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
-        run: node shorts/upload-instagram.mjs
+        run: |
+          node shorts/upload-instagram.mjs
+          CLIP_DIR=shorts/out-b node shorts/upload-instagram.mjs
       - name: Keep the clip as a run artifact too
         uses: actions/upload-artifact@v4
         with:
-          name: revillion-short
-          path: shorts/out/revillion-short.mp4
+          name: revillion-shorts
+          path: |
+            shorts/out/revillion-short.mp4
+            shorts/out-b/revillion-short.mp4
           retention-days: 7
