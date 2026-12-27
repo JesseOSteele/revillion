@@ -21,7 +21,10 @@ await overlay("hook", `<div style="font-size:2.2rem;line-height:1.15;padding:0 1
 await pg.waitForTimeout(2200); await clear("hook");
 await overlay("url", "revillion.uk", "top:10px;font-size:1.05rem;letter-spacing:.14em;opacity:.9;");
 // a non-Maths question first (ask is a global function, so wrapping it works)
-await pg.evaluate(() => { const oa = ask; window.ask = function () { if (G && G.n === 0 && !G._clip) { G._clip = 1; const ok = G.ids.filter(i => !/Maths/.test(G.qs[i].t)), no = G.ids.filter(i => /Maths/.test(G.qs[i].t)); if (ok.length) G.ids = ok.concat(no); } return oa.apply(this, arguments); }; });
+// One subject in the spotlight each week; Maths is never first (number answers make dull clips)
+const FOCUS = ["Computer Science", "English Literature", "History", "Economics", "Science", "Spanish", "Geography", "English Language"][Math.floor(day / 7) % 8];
+console.log("focus subject this week:", FOCUS);
+await pg.evaluate((focus) => { const oa = ask; window.ask = function () { if (G && G.n === 0 && !G._clip) { G._clip = 1; const r = (i) => { const t = G.qs[i].t; return /Maths/.test(t) ? 2 : t.includes(focus) ? 0 : 1; }; G.ids = G.ids.map((i, k) => [i, k]).sort((a, b) => r(a[0]) - r(b[0]) || a[1] - b[1]).map((x) => x[0]); } return oa.apply(this, arguments); }; }, FOCUS);
 await pg.click("#day");
 await pg.waitForFunction(() => document.getElementById("in") && document.getElementById("cdn"), null, { timeout: 20000 });
 const info = await pg.evaluate(() => {
