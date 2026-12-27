@@ -6,6 +6,13 @@
 <meta name="theme-color" content="#14163a">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Revillion (beta)</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="Name any... A free daily GCSE revision game. The rarer your answer, the deeper you dive.">
+<link rel="canonical" href="https://revillion.uk/">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Revillion"><meta property="og:url" content="https://revillion.uk/">
+<meta property="og:title" content="Revillion: the daily GCSE dive"><meta property="og:description" content="Name any... in 25 seconds. The rarer your answer, the deeper you sink. Free GCSE revision, new dive every day.">
+<meta property="og:image" content="https://revillion.uk/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Revillion: the daily GCSE dive"><meta name="twitter:description" content="Name any... in 25 seconds. The rarer your answer, the deeper you sink."><meta name="twitter:image" content="https://revillion.uk/og.png">
 <link rel="icon" id="ic" href="data:,"><link rel="apple-touch-icon" id="ati" href="">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;700&family=Space+Mono:wght@400;700&display=swap">
 <style>
@@ -1787,7 +1794,7 @@ function results(){
   if(!G.restored)savePrefs();
   const squares=G.res.map(p=>p>=80?"🟩":p>=40?"🟨":p?"🟧":"⬛").join("");
   const url=location.origin+location.pathname+"?game="+encodeURIComponent(G.code);
-  const text=`Revillion ${THEME==="sea"?"🌊":"🚀"} ${total}${G.endless?" in "+G.res.length+" questions (endless)":"/"+G.ids.length*100}\n${squares}\nCan you beat me? ${url}`;
+  const text=`Revillion ${THEME==="sea"?"🌊":"🚀"} ${total}${G.endless?" in "+G.res.length+" questions (endless)":"/"+G.ids.length*100} · ${depthNow()}m deep\n${squares}\nCan you beat me? ${url}`;
   const weak=G.ids.filter((_,i)=>G.res[i]<40).map(i=>G.qs[i]);
   const dep=depthNow(),nq=Math.max(1,G.endless?G.res.length:G.ids.length),avg=dep/nq,bi=avg<=150?1:avg<=250?3:avg<=350?4:avg<=449?5:6,band=FISHR[bi],BANDS=["0 – 150","151 – 250","251 – 350","351 – 449","450+"],st=streakGet();
   const dno=Math.max(1,Math.floor((Date.parse(today()+"T00:00:00Z")-Date.parse("2026-12-01T00:00:00Z"))/864e5)+1),mxp=Math.max(1,...G.res,1);
@@ -1798,12 +1805,12 @@ function results(){
   <div class="krlog">${G.res.map((p,i)=>`<div class="krcol"><span class="${rc(p)}" style="height:${Math.max(6,Math.round(p/mxp*90))}px"></span><i class="${rc(p)}"></i><em>${i+1}</em></div>`).join("")}</div>
   <div class="krt">THE BEARING</div>
   <div class="krb">${[1,3,4,5,6].map((r,i)=>{const f=FISHR[r];return `<p class="${rc((i+1)*20)}${r===bi?" on":""}"><u>${BANDS[i]}</u><b>${f[0]}</b><span>${f[1]}</span></p>`}).join("")}</div>
-  <button id="sh" class="krp">COPY RESULT</button><button class="krk" id="mr">KEEP DIVING ∞</button>
+  <button id="sh" class="krp">SHARE RESULT</button><button class="krk" id="mr">KEEP DIVING ∞</button>
   <div class="krsm"><button id="cram">CRAM SHEET</button>${USER&&!G.endless&&!G.revise&&G.ids.length&&(String(G.code).startsWith("daily-")||String(G.code).includes("!"))?`<button id="chal">CHALLENGE</button>`:""}<button id="rf">FRIENDS</button><button id="hm">HOME</button></div><p id="msg" role="status"></p>
   ${(altitude(),"")}
   ${pileN?`<div class="card">Revision pile: <b>${pileN}</b> question${pileN>1?"s":""} waiting. Get one right in a revise dive and it leaves the pile.<button id="rvp" class="alt">Revise your pile</button></div>`:G.revise?`<div class="card"><b>Pile cleared.</b> Every question you revised is out of the pile.</div>`:""}
   <div class="krt">LOGBOOK <i id="calb" style="cursor:pointer;color:#4de0ff;opacity:1">VIEW CALENDAR ▸</i></div><p class="krf" style="margin-top:0">STREAK <b>${streakNow()}</b> · PLAYED <b>${daysPlayed()}</b> · AVG <b>${(()=>{try{const L=JSON.parse(localStorage.rvLog||"[]");return L.length?Math.round(L.reduce((a,b)=>a+b,0)/L.length):"-";}catch{return"-";}})()}</b> · BEST <b>${store.get()}</b></p><p class="krf" style="margin-top:6px">NEXT DIVE IN <b id="nxt">…</b></p>
-  <p class="krf">FOUND A BUG? LOST AN UNLOCK? <a href="https://github.com/JesseOSteele/revillion/issues" target="_blank" rel="noopener" style="color:#cfe3ff">REPORT IT</a></p>
+  <p class="krf">FOUND A BUG? LOST AN UNLOCK? <a href="https://github.com/JesseOSteele/revillion/issues" target="_blank" rel="noopener" style="color:#cfe3ff">REPORT IT</a> · <a href="../privacy.html" target="_blank" style="color:#cfe3ff">PRIVACY</a></p>
   <div class="krt">GOT AN IDEA FOR A QUESTION? TELL US WHAT TO ASK</div>
   <form id="idf" class="kridea"><input id="idi" maxlength="90" placeholder="name a type of cloud…" autocomplete="off"><button type="submit">SUBMIT</button></form><p class="krf" id="idm" style="margin:6px 0 0"></p>
   <div class="krt">HOW WAS THAT DIVE? 1 = MEH · 5 = GREAT</div>
@@ -1818,7 +1825,7 @@ function results(){
   </div>`;
 
   document.getElementById("sh").onclick=async()=>{
-    try{ if(navigator.share) await navigator.share({text}); else {await navigator.clipboard.writeText(text);document.getElementById("msg").textContent="Copied!";} }
+    try{ if(navigator.share) await navigator.share({title:"Revillion",text}); else {await navigator.clipboard.writeText(text);document.getElementById("msg").textContent="Copied!";} }
     catch(e){ if(e.name!=="AbortError") document.getElementById("msg").textContent=text; }
   };
   {const f=document.getElementById("idf"),m=document.getElementById("idm");f.onsubmit=async e=>{e.preventDefault();const t=document.getElementById("idi").value.trim().slice(0,90);if(!t)return;m.textContent="SENDING…";
@@ -2430,7 +2437,7 @@ function fillSet(){
   <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px">${EXTRAS.map(([k,n,d])=>{const ok=daysPlayed()>=d,on=exOn().includes(k);return `<button class="alt excard" data-k="${k}" ${ok?"":"disabled"} style="text-align:center;padding:8px;${on?"outline:3px solid #fff;":""}"><img alt="" src="${paintPreview(paintIdx(),"shrimp",[k])}" style="width:100%;image-rendering:pixelated;${ok?"":"opacity:.3;filter:grayscale(.6)"}"><br><b>${n}</b><br><span style="font-size:.8rem">${on?"✓ On":ok?"Tap to wear":d-daysPlayed()+" more day"+(d-daysPlayed()>1?"s":"")+" · unlocks at "+d+" days"}</span></button>`;}).join("")}</div>
   <div class="mute" style="margin-top:14px">Offline play</div>
   ${USER?(lsGet("rvOffline")==="1"?`<p style="margin:.3em 0">Saved on this device. Free dive, Endless dive, the Archive and your revision pile work with no signal, and so does today's Daily dive if you saved it today. Crew dives and sign-in need a connection.</p><button class="alt" id="offu">Update saved copy</button> <button class="alt" id="offx">Remove saved copy</button>`:`<p style="margin:.3em 0">Save Revillion on this device so you can dive with no signal.</p><button class="alt" id="offd">Download for offline play</button>`):`<p class="mute" style="margin:.3em 0">Sign in to download the game for offline play.</p>`}
-  <div class="mute" style="margin-top:20px">Account &amp; purchases</div><div id="acct"></div></div>`;
+  <div class="mute" style="margin-top:20px">Account &amp; purchases</div><div id="acct"></div><p class="mute" style="margin-top:16px;font-size:.8rem"><a href="../privacy.html" target="_blank" style="color:#8fd6ff">Privacy notice</a> · <a href="https://github.com/JesseOSteele/revillion/issues" target="_blank" rel="noopener" style="color:#8fd6ff">Report a problem</a></p></div>`;
   {const a=document.getElementById("offd"),u=document.getElementById("offu"),x=document.getElementById("offx");if(a)a.onclick=goOffline;if(u)u.onclick=goOffline;if(x)x.onclick=stopOffline;}
   document.querySelectorAll(".swcard").forEach(b=>b.onclick=()=>{if(!USER&&b.dataset.k!=="shrimp")return;SWIM=b.dataset.k;try{localStorage.rvSwim=SWIM;}catch{}savePrefs();setLogos();fillSet();});
   document.querySelectorAll(".excard").forEach(b=>b.onclick=()=>{const cur=exOn(),k=b.dataset.k,nx=cur.includes(k)?cur.filter(z=>z!==k):[...cur,k];if(!USER)return;try{localStorage.rvEx=nx.join(",");}catch{}savePrefs();fillSet();});
