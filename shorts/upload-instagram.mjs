@@ -14,11 +14,12 @@ const caption = meta.caption, size = statSync(file).size;
 const tag = (process.env.CLIP_DIR || "shorts/out").endsWith("-b") ? "latest-short-b" : "latest-short";
 const releaseUrl = `https://github.com/${process.env.GITHUB_REPOSITORY || "JesseOSteele/revillion"}/releases/download/${tag}/revillion-short.mp4`;
 // wait until Instagram says FINISHED; returns "ok" or a reason string (stops early on an upload error)
-const waitFor = async (id, polls) => {
+const waitFor = async (id, polls, fields = "status_code,status") => {
   for (let i = 0; i < polls; i++) {
     await new Promise((r) => setTimeout(r, 10000));
-    const s = await j(await fetch(`https://${HOST}/${V}/${id}?fields=status_code,status,video_status&access_token=${encodeURIComponent(token)}`));
+    const s = await j(await fetch(`https://${HOST}/${V}/${id}?fields=${fields}&access_token=${encodeURIComponent(token)}`));
     console.log(`poll ${i + 1}:`, JSON.stringify(s).slice(0, 260));
+    if (s.error) return "Instagram answered with an error: " + JSON.stringify(s.error).slice(0, 300);
     if (s.status_code === "FINISHED") return "ok";
     if (s.status_code === "ERROR" || s.status_code === "EXPIRED") return "Instagram could not process the video: " + JSON.stringify(s).slice(0, 300);
     if (s.video_status && s.video_status.uploading_phase && s.video_status.uploading_phase.status === "error" && i >= 1) return "the upload phase reported an error";
@@ -35,7 +36,7 @@ const target = c.uri || `https://rupload.facebook.com/ig-api-upload/${V}/${c.id}
 console.log("Create response keys:", Object.keys(c).join(","), "| uploading", size, "bytes");
 const u = await j(await fetch(target, { method: "POST", headers: { Authorization: "OAuth " + token, offset: "0", file_size: String(size), "content-type": "application/octet-stream" }, body: readFileSync(file) }));
 console.log("Upload response:", JSON.stringify(u).slice(0, 300));
-if (!(u.success === false || u.error || u.debug_info)) { const r = await waitFor(c.id, 30); if (r === "ok") await publish(c.id); console.log("Method 1 failed:", r); }
+if (!(u.success === false || u.error || u.debug_info)) { const r = await waitFor(c.id, 30, "status_code,status,video_status"); if (r === "ok") await publish(c.id); console.log("Method 1 failed:", r); }
 else console.log("Method 1 failed at the upload");
 
 // Method 2: give Instagram a public link to the video and let it fetch the file
