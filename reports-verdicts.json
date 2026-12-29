@@ -611,5 +611,19 @@
    "The telephone",
    "The phone"
   ]
+ },
+ {
+  "d": "2026-12-29",
+  "subject": "Science",
+  "q": "Name any term to do with sound or ultrasound",
+  "a": "coupling gel",
+  "count": 1,
+  "verdict": "accept",
+  "reason": "Coupling gel (or ultrasound gel) is a standard term in GCSE Physics related to medical ultrasound scans, used between the transducer and skin to allow ultrasound waves to pass efficiently into the body.",
+  "names": [
+   "Coupling gel",
+   "Ultrasound gel",
+   "Coupling agent"
+  ]
  }
 ]
