@@ -8,7 +8,8 @@ if (alreadyUploaded("youtube")) { console.log("Already uploaded today, skipping 
 const meta = JSON.parse(readFileSync((process.env.CLIP_DIR || "shorts/out") + "/meta.json", "utf8")), file = (process.env.CLIP_DIR || "shorts/out") + "/revillion-short.mp4";
 const tok = await (await fetch("https://oauth2.googleapis.com/token", { method: "POST", headers: { "content-type": "application/x-www-form-urlencoded" }, body: new URLSearchParams({ client_id: id, client_secret: secret, refresh_token: refresh, grant_type: "refresh_token" }) })).json();
 if (!tok.access_token) { console.log("Could not get a YouTube access token:", tok.error || "unknown", tok.error_description || ""); process.exit(1); }
-const body = { snippet: { title: meta.title, description: meta.description, tags: ["GCSE", "revision", "GCSE revision", "study", "quiz", "shorts"], categoryId: "27", defaultLanguage: "en-GB" }, status: { privacyStatus: "public", selfDeclaredMadeForKids: false, embeddable: true } };
+const clean = (t, n) => String(t).replace(/</g, "‹").replace(/>/g, "›").slice(0, n);   // YouTube rejects < and > in titles and descriptions
+const body = { snippet: { title: clean(meta.title, 100), description: clean(meta.description, 4900), tags: ["GCSE", "revision", "GCSE revision", "study", "quiz", "shorts"], categoryId: "27", defaultLanguage: "en-GB" }, status: { privacyStatus: "public", selfDeclaredMadeForKids: false, embeddable: true } };
 const size = statSync(file).size;
 const start = await fetch("https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status", { method: "POST", headers: { authorization: "Bearer " + tok.access_token, "content-type": "application/json; charset=UTF-8", "x-upload-content-length": String(size), "x-upload-content-type": "video/mp4" }, body: JSON.stringify(body) });
 if (!start.ok) { console.log("YouTube refused the upload:", start.status, (await start.text()).slice(0, 400)); process.exit(1); }

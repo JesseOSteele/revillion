@@ -1,7 +1,8 @@
 name: Daily short
 on:
   schedule:
-    - cron: "40 16 * * *"   # 16:40 UTC every day, after pupils are out of school
+    - cron: "17 14 * * *"   # GitHub often starts scheduled jobs hours late, so there are two tries;
+    - cron: "7 16 * * *"    # whichever runs first posts, and the other skips (12-hour check in shorts/uploaded.mjs)
   workflow_dispatch:        # adds a "Run workflow" button
     inputs:
       force_upload:
@@ -51,8 +52,10 @@ jobs:
           YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
           FORCE_UPLOAD: ${{ inputs.force_upload }}
         run: |
-          node shorts/upload-youtube.mjs
-          CLIP_DIR=shorts/out-b node shorts/upload-youtube.mjs
+          failed=0
+          node shorts/upload-youtube.mjs || failed=1
+          CLIP_DIR=shorts/out-b node shorts/upload-youtube.mjs || failed=1   # still try clip B if A fails
+          exit $failed
       - name: Post to Instagram (skipped until IG_USER_ID and IG_ACCESS_TOKEN are set)
         continue-on-error: true
         env:
@@ -60,8 +63,10 @@ jobs:
           IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
           FORCE_UPLOAD: ${{ inputs.force_upload }}
         run: |
-          node shorts/upload-instagram.mjs
-          CLIP_DIR=shorts/out-b node shorts/upload-instagram.mjs
+          failed=0
+          node shorts/upload-instagram.mjs || failed=1
+          CLIP_DIR=shorts/out-b node shorts/upload-instagram.mjs || failed=1   # still try clip B if A fails
+          exit $failed
       - name: Remember what was uploaded today
         run: |
           git config user.name "revillion-bot"
