@@ -67,6 +67,16 @@ jobs:
           node shorts/upload-instagram.mjs || failed=1
           CLIP_DIR=shorts/out-b node shorts/upload-instagram.mjs || failed=1   # still try clip B if A fails
           exit $failed
+      - name: Post to TikTok through Buffer (skipped until BUFFER_API_KEY is set)
+        continue-on-error: true
+        env:
+          BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
+          FORCE_UPLOAD: ${{ inputs.force_upload }}
+        run: |
+          failed=0
+          node shorts/upload-tiktok.mjs || failed=1
+          CLIP_DIR=shorts/out-b node shorts/upload-tiktok.mjs || failed=1
+          exit $failed
       - name: Remember what was uploaded today
         run: |
           git config user.name "revillion-bot"
