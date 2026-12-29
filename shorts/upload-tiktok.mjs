@@ -2,8 +2,9 @@
 // Without it this says so and exits, so the rest of the job still works.
 import { readFileSync } from "node:fs";
 import { alreadyUploaded, markUploaded } from "./uploaded.mjs";
-const key = process.env.BUFFER_API_KEY;
+const key = (process.env.BUFFER_API_KEY || "").trim();
 if (!key) { console.log("Buffer key not set, skipping TikTok"); process.exit(0); }
+if (!/^[\x21-\x7e]+$/.test(key)) { console.log("BUFFER_API_KEY has spaces or symbols such as dots in it. The masked key was probably copied: make a new key in Buffer, use its copy button and update the secret."); process.exit(1); }
 if (alreadyUploaded("tiktok")) { console.log("Already uploaded recently, skipping (set FORCE_UPLOAD to post again)"); process.exit(0); }
 const dir = process.env.CLIP_DIR || "shorts/out", meta = JSON.parse(readFileSync(dir + "/meta.json", "utf8"));
 const tag = dir.endsWith("-b") ? "latest-short-b" : "latest-short";
