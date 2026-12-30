@@ -625,5 +625,18 @@
    "Ultrasound gel",
    "Coupling agent"
   ]
+ },
+ {
+  "d": "2026-12-30",
+  "subject": "Spanish (AQA)",
+  "q": "Spanish: name any adjective to describe a school subject, teacher or job (in Spanish)",
+  "a": "soporifero",
+  "count": 1,
+  "verdict": "accept",
+  "reason": "'Soporífero' (or 'soporifero') is a valid Spanish adjective meaning sleep-inducing or soporific, which appropriately describes a boring school subject or teacher.",
+  "names": [
+   "soporífero",
+   "soporifero"
+  ]
  }
 ]

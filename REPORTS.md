@@ -168,3 +168,9 @@
 - **ACCEPT** · Science · "Name any term to do with sound or ultrasound" → **coupling gel** (reported 1x)  
   Coupling gel (or ultrasound gel) is a standard term in GCSE Physics related to medical ultrasound scans, used between the transducer and skin to allow ultrasound waves to pass efficiently into the body.  
   Add: Coupling gel, Ultrasound gel, Coupling agent
+
+## 2026-12-30
+
+- **ACCEPT** · Spanish (AQA) · "Spanish: name any adjective to describe a school subject, teacher or job (in Spanish)" → **soporifero** (reported 1x)  
+  'Soporífero' (or 'soporifero') is a valid Spanish adjective meaning sleep-inducing or soporific, which appropriately describes a boring school subject or teacher.  
+  Add: soporífero, soporifero
