@@ -13,12 +13,15 @@ on:
 permissions:
   contents: write   # lets the job publish the clip as a GitHub release
 
+concurrency: { group: daily-short, cancel-in-progress: false }   # never two posting runs at once
+
 jobs:
   short:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v5
+        with: { ref: main }   # a delayed run must see what an earlier run already posted
       - uses: actions/setup-node@v5
         with: { node-version: 22 }
       - name: Install a browser and ffmpeg
