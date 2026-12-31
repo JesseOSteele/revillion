@@ -1,6 +1,6 @@
 // Shared by both clips: the browser, the captions, the sound cues and the day's look. DAY=12345 overrides the day for testing.
 import { chromium } from "playwright";
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, writeFileSync, readFileSync } from "node:fs";
 export const day = Number(process.env.DAY) || Math.floor(Date.now() / 864e5);
 export const pick = (arr, k = 0) => arr[(day + k) % arr.length];
 export const ACCENT = pick(["#2fd8ff", "#ffd166", "#7dffb0", "#ff8ad8", "#ffa25c"]);
@@ -11,6 +11,8 @@ export async function start(site, out, trackOffset) {
   const size = { width: 540, height: 960 };
   const browser = await chromium.launch();
   const ctx = await browser.newContext({ viewport: size, recordVideo: { dir: out, size } });
+  // previews where Google Fonts is blocked: LOCAL_FONTS=path/to/fonts.css
+  if (process.env.LOCAL_FONTS) await ctx.route("https://fonts.googleapis.com/**", (r) => r.fulfill({ contentType: "text/css", body: readFileSync(process.env.LOCAL_FONTS, "utf8") }));
   const pg = await ctx.newPage();
   const recStart = Date.now();                       // the recording starts with the page
   await pg.goto(site, { waitUntil: "domcontentloaded" });
@@ -33,7 +35,7 @@ export async function start(site, out, trackOffset) {
   const small = `letter-spacing:.3em;color:${ACCENT};text-shadow:none`;
   const hook = async (a, b, ms) => {
     sfx("dive");
-    await overlay("hook", `<div class="clipPop" style="font-size:2.2rem;line-height:1.15;padding:0 14px">${a}<br><span style="color:${ACCENT}">${b}</span></div><div style="margin-top:16px;font-size:1rem;${small}">FREE · GCSE · NEW DIVE DAILY</div>`, "top:0;bottom:0;padding-top:30vh;background:#050d1cd0;");
+    await overlay("hook", `<div style="font-size:2.2rem;line-height:1.15;padding:0 14px">${a}<br><span class="clipPop" style="display:inline-block;color:${ACCENT}">${b}</span></div><div style="margin-top:16px;font-size:1rem;${small}">FREE · GCSE · NEW DIVE DAILY</div>`, "top:0;bottom:0;padding-top:30vh;background:#050d1cd0;");
     await openDive();   // the hook covers the game's 3 second countdown, so there is no dead air
     await pg.waitForTimeout(ms); await clear("hook");
     await overlay("url", "revillion.uk", "top:10px;font-size:1.05rem;letter-spacing:.14em;opacity:.9;");
