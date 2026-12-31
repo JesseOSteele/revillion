@@ -1,68 +1,86 @@
-// Clip B, the quiz clip: shows a question, gives you 5 seconds to think, then reveals answers from common to rarest.
-// Usage: node shorts/record-b.mjs <siteUrl> <outDir>
-import { chromium } from "playwright";
-import { mkdirSync, writeFileSync } from "node:fs";
+// Clip B, a quiz. Three formats take turns: ladder (common to rarest), pick (which is rarest?), beat (beat the obvious answer).
+// Usage: node shorts/record-b.mjs <siteUrl> <outDir>     FORMAT=ladder|pick|beat overrides the day's format
+import { start, pick, day } from "./common.mjs";
 const [site = "http://localhost:8765/", out = "shorts/out-b"] = process.argv.slice(2);
-mkdirSync(out, { recursive: true });
-const W = 540, H = 960;
-const b = await chromium.launch();
-const ctx = await b.newContext({ viewport: { width: W, height: H }, recordVideo: { dir: out, size: { width: W, height: H } } });
-const pg = await ctx.newPage();
-await pg.goto(site, { waitUntil: "domcontentloaded" });
-await pg.waitForTimeout(2500);
-const overlay = (id, html, css) => pg.evaluate(([id, html, css]) => { document.getElementById(id)?.remove(); const d = document.createElement("div"); d.id = id; d.innerHTML = html; d.style.cssText = "position:fixed;z-index:99999;left:0;right:0;text-align:center;pointer-events:none;font-family:'Pixelify Sans',ui-monospace,monospace;color:#fff;text-shadow:-3px 0 #ff4d5e,3px 0 #2fd8ff,0 4px 0 #0a1a33;" + css; document.body.appendChild(d); }, [id, html, css]);
-const clear = (id) => pg.evaluate((id) => document.getElementById(id)?.remove(), id);
-await pg.addStyleTag({ content: "#hb,#betatag{display:none!important}" });
-const day = Math.floor(Date.now() / 864e5), pick = (arr, k = 0) => arr[(day + k) % arr.length];
-const HOOKS = [["GCSE QUIZ:", "5 SECONDS TO THINK"], ["CAN YOU NAME", "ONE IN 5 SECONDS?"], ["QUICK QUIZ", "NO GOOGLING"], ["HOW MANY CAN YOU", "NAME? PAUSE AND TRY"], ["GCSE REVISION", "IN 20 SECONDS"], ["TRY THIS", "BEFORE YOU SCROLL"]];
-const [h1, h2] = pick(HOOKS);
-const t0 = Date.now();
-await overlay("hook", `<div style="font-size:2.2rem;line-height:1.15;padding:0 14px">${h1}<br>${h2}</div><div style="margin-top:14px;font-size:1rem;letter-spacing:.3em;color:#2fd8ff;text-shadow:none">FREE · GCSE · NEW DIVE DAILY</div>`, "top:0;bottom:0;padding-top:30vh;background:#050d1cd0;");
-await pg.waitForTimeout(2200); await clear("hook");
-await overlay("url", "revillion.uk", "top:10px;font-size:1.05rem;letter-spacing:.14em;opacity:.9;");
-// a non-Maths question first (ask is a global function, so wrapping it works)
-// One subject in the spotlight each week; Maths is never first (number answers make dull clips)
-const FOCUS = ["Computer Science", "English Literature", "History", "Economics", "Science", "Spanish", "Geography", "English Language"][Math.floor(day / 7) % 8];
-console.log("focus subject this week:", FOCUS);
-await pg.evaluate((focus) => { const oa = ask; window.ask = function () { if (G && G.n === 0 && !G._clip) { G._clip = 1; const r = (i) => { const t = G.qs[i].t; return /Maths/.test(t) ? 2 : t.includes(focus) ? 0 : 1; }; G.ids = G.ids.map((i, k) => [i, k]).sort((a, b) => r(a[0]) - r(b[0]) || a[1] - b[1]).map((x) => x[0]); } return oa.apply(this, arguments); }; }, FOCUS);
-await pg.click("#day");
+const format = process.env.FORMAT || pick(["ladder", "pick", "beat"]);
+const { pg, overlay, clear, hook, sfx, openDive, skip, finish, small } = await start(site, out, 3);
+
+const HOOKS = {
+  ladder: [["GCSE QUIZ:", "5 SECONDS TO THINK"], ["CAN YOU NAME", "ONE IN 5 SECONDS?"], ["QUICK QUIZ", "NO GOOGLING"], ["TRY THIS", "BEFORE YOU SCROLL"]],
+  pick: [["WHICH ANSWER", "IS THE RAREST?"], ["A, B OR C?", "PICK THE RAREST"], ["ONE OF THESE IS", "ONE IN A REVILLION"], ["GUESS THE", "RAREST ONE"]],
+  beat: [["EVERYONE SAYS THE", "SAME ANSWER..."], ["DON'T BE", "BASIC 🌊"], ["CAN YOU BEAT THE", "OBVIOUS ANSWER?"], ["TOO OBVIOUS.", "GO RARER"]],
+};
+const [h1, h2] = pick(HOOKS[format]);
+await hook(h1, h2, 1800);
+await openDive();
 await pg.waitForFunction(() => document.getElementById("in") && document.getElementById("cdn"), null, { timeout: 20000 });
 const info = await pg.evaluate(() => {
   const q = G.qs[G.ids[G.n]], all = q.a.filter(x => !x.tc), nice = all.filter(x => x.name.length >= 4 && x.name.length <= 26 && !/^[\d\s.\-+]+$/.test(x.name)), pool = nice.length >= 5 ? nice : all;
   const tiers = [20, 40, 60, 80, 100].map(t => { let c = pool.filter(a => a.pts === t); if (!c.length) c = all.filter(a => a.pts === t && a.name.length <= 40); return c.length ? c[Math.floor(Math.random() * c.length)] : null; });
-  return { p: q.p, t: q.t, tiers: tiers.map((a, i) => a && { name: a.name, pts: a.pts }) };
+  return { p: q.p, t: q.t, tiers: tiers.map((a) => a && { name: a.name, pts: a.pts }) };
 });
-console.log("q", info.t, info.tiers.map(a => a && a.name).join(" | "));
+console.log("q", format, info.t, info.tiers.map(a => a && a.name).join(" | "));
+await pg.waitForTimeout(900);
+await skip();
 await pg.waitForFunction(() => { const c = document.getElementById("cdn"); return !c || !c.offsetParent; }, null, { timeout: 20000 });
-// the think pause
-for (let n = 5; n >= 1; n--) {
-  await overlay("think", `<div style="font-size:1rem;letter-spacing:.2em;color:#2fd8ff;text-shadow:none">THINK OF AN ANSWER</div><div style="font-size:5.5rem;line-height:1;margin-top:6px">${n}</div>`, "top:46%;");
-  await pg.waitForTimeout(1000);
-}
-await clear("think");
-// the reveal: common to rarest
-const NAMES = ["PLANKTON", "SCHOOLER", "RARE CATCH", "DEEP CUT", "ONE IN A REVILLION"], COL = ["#d3d8e0", "#8fd6ff", "#ff6b78", "#b58cf7", "#f3c24f"];
-await overlay("rev", "", "top:36%;padding:0 20px;");
-let rows = "";
-for (let i = 0; i < 5; i++) {
-  const a = info.tiers[i]; if (!a) continue;
-  rows += `<div style="margin:10px 0;padding:10px 12px;background:#050d1cdd;border:1px solid ${COL[i]}55;text-shadow:none"><span style="font-size:.8rem;letter-spacing:.2em;color:${COL[i]}">${NAMES[i]} · ${a.pts}</span><br><span style="font-size:${i === 4 ? "1.8rem" : "1.35rem"};color:${COL[i]}">${a.name.toUpperCase()}</span></div>`;
-  await pg.evaluate((h) => { document.getElementById("rev").innerHTML = h; }, rows);
-  await pg.waitForTimeout(i === 4 ? 2200 : 1300);
+
+const NAMES = { 20: ["PLANKTON", "#d3d8e0"], 40: ["SCHOOLER", "#8fd6ff"], 60: ["RARE CATCH", "#ff6b78"], 80: ["DEEP CUT", "#b58cf7"], 100: ["ONE IN A REVILLION", "#f3c24f"] };
+const have = info.tiers.filter(Boolean);
+const row = (a, label, big) => `<div class="clipIn" style="margin:10px 0;padding:10px 12px;background:#050d1cee;border:2px solid ${label ? NAMES[a.pts][1] : "#ffffff44"};text-shadow:none">${label ? `<span style="font-size:.8rem;letter-spacing:.2em;color:${NAMES[a.pts][1]}">${NAMES[a.pts][0]} · ${a.pts}</span><br>` : ""}<span style="font-size:${big ? "1.8rem" : "1.35rem"};color:${label ? NAMES[a.pts][1] : "#fff"}">${a.text || a.name.toUpperCase()}</span></div>`;
+const add = (html) => pg.evaluate((h) => document.getElementById("rev").insertAdjacentHTML("beforeend", h), html);
+const think = async (label) => {
+  for (let n = 5; n >= 1; n--) {
+    sfx("tick");
+    await overlay("think", `<div style="font-size:1rem;${small}">${label}</div><div class="clipPop" style="font-size:5rem;line-height:1;margin-top:6px">${n}</div><div style="margin:8px 80px 0;height:8px"><div style="height:8px;background:${"#ffd166"};width:${n * 20}%;margin:0 auto"></div></div>`, format === "pick" ? "bottom:120px;" : "top:52%;");
+    await pg.waitForTimeout(900);
+  }
+  await clear("think");
+};
+const reveal = async (list) => {
+  for (const [i, a] of list.entries()) {
+    const top = i === list.length - 1;
+    await add(row(a, true, top)); sfx(top ? "rare" : "pop");
+    await pg.waitForTimeout(top ? 2000 : 900);
+  }
+};
+let ending;
+if (format === "pick" && have.length >= 3) {
+  const three = [have[0], have[Math.floor(have.length / 2)], have[have.length - 1]];
+  const order = [[1, 2, 0], [2, 0, 1], [0, 2, 1], [1, 0, 2]][day % 4].map((i) => three[i]);
+  await overlay("rev", "", "top:34%;padding:0 30px;");
+  for (const [i, a] of order.entries()) { await add(row({ ...a, text: `${"ABC"[i]}. ${a.name.toUpperCase()}` }, false)); sfx("pop"); await pg.waitForTimeout(550); }
+  await think("WHICH IS RAREST?");
+  await overlay("rev", "", "top:34%;padding:0 30px;");
+  await reveal(three.map((a) => ({ ...a, text: `${"ABC"[order.indexOf(a)]}. ${a.name.toUpperCase()}` })));
+  ending = ["DID YOU PICK<br>THE RIGHT ONE?", "COMMENT<br>A, B OR C"];
+} else if (format === "beat" && have.length >= 3) {
+  await overlay("rev", row({ ...have[0], text: `“${have[0].name.toUpperCase()}”` }, true), "top:34%;padding:0 30px;");
+  sfx("pop"); await pg.waitForTimeout(900);
+  await think("NAME SOMETHING RARER");
+  await reveal(have.slice(1).slice(-3));
+  ending = ["DID YOU BEAT<br>THE OBVIOUS?", "COMMENT YOUR<br>RAREST ONE"];
+} else {
+  await think("THINK OF AN ANSWER");
+  await overlay("rev", "", "top:30%;padding:0 20px;");
+  await reveal(have);
+  ending = ["HOW MANY DID<br>YOU GET?", "DID YOU NAME<br>THE RAREST?", "COMMENT YOUR<br>ANSWER"];
 }
 await pg.waitForTimeout(400);
 await clear("rev");
-await overlay("end", `<div style="background:#050d1ce8;position:fixed;inset:0;z-index:-1"></div><div style="padding-top:28vh"><div style="font-size:1.8rem;line-height:1.2">${pick(["HOW MANY DID<br>YOU GET?", "DID YOU NAME<br>THE RAREST?", "COMMENT YOUR<br>ANSWER"], 1)}</div><div style="margin-top:34px;font-size:2rem;color:#ff5c8a;text-shadow:none">revillion.uk</div><div style="margin-top:10px;font-size:.9rem;letter-spacing:.2em;color:#2fd8ff;text-shadow:none">NEW DIVE EVERY DAY</div></div>`, "inset:0;");
-await pg.waitForTimeout(3000);
-const secs = (Date.now() - t0) / 1000;
-const video = pg.video();
-await ctx.close(); await b.close();
-const path = await video.path();
+await overlay("end", `<div style="background:#050d1ce8;position:fixed;inset:0;z-index:-1"></div><div style="padding-top:28vh"><div class="clipPop" style="font-size:1.8rem;line-height:1.2">${pick(ending, 1)}</div><div style="margin-top:34px;font-size:2rem;color:#ff5c8a;text-shadow:none">revillion.uk</div><div style="margin-top:10px;font-size:.9rem;${small}">NEW DIVE EVERY DAY</div></div>`, "inset:0;");
+await pg.waitForTimeout(2600);
+
 const subject = info.t.replace(/\s*\(.*\)/, "");
-const TITLES = [`Can you name one? ${subject} quiz`, `GCSE ${subject} quiz: 5 seconds`, `Think fast: ${subject}`, `Quick GCSE quiz 🧠`, `Name any... (${subject})`, `How many can you name?`, `Pause and try this quiz`];
-const INTROS = [`${info.p}\nThink of an answer, then see how rare yours is.`, `Quiz time! ${info.p}`, `${info.p}\nCommon answers score low, rare ones score high. Where does yours land?`];
+const TITLES = {
+  ladder: [`Can you name one? ${subject} quiz`, `GCSE ${subject} quiz: 5 seconds`, `Think fast: ${subject}`, `Pause and try this quiz`],
+  pick: [`Which is rarest? ${subject}`, `A, B or C? GCSE ${subject}`, `Guess the rarest answer 🧠`],
+  beat: [`Beat the obvious answer: ${subject}`, `Everyone says this. You?`, `Go rarer: GCSE ${subject}`],
+};
+const INTROS = {
+  ladder: `${info.p}\nThink of an answer, then see how rare yours is.`,
+  pick: `${info.p}\nWhich of the three is the rarest? Comment A, B or C.`,
+  beat: `${info.p}\nBeat the obvious answer and comment yours.`,
+};
 const OUTROS = [`Play the daily dive free: https://revillion.uk`, `New questions every day, free: https://revillion.uk`, `Try the full dive at https://revillion.uk (free, no sign-up)`];
 const TAGS = [["#GCSE", "#quiz", "#revision", "#shorts"], ["#GCSE", "#gcserevision", "#examprep", "#shorts"], ["#GCSE", "#studytok", "#quiztime", "#shorts"]];
-const title = pick(TITLES, 1).slice(0, 60), description = `${pick(INTROS, 2)}\n\n${pick(OUTROS, 1)}\n\n${pick(TAGS, 2).join(" ")}`;
-writeFileSync(`${out}/meta.json`, JSON.stringify({ video: path, secs, title, description, caption: description.replace(" #shorts", "") }, null, 1));
-console.log("saved", path, secs.toFixed(1) + "s |", title);
+await finish({ format, title: pick(TITLES[format], 1).slice(0, 60), description: `${INTROS[format]}\n\n${pick(OUTROS, 1)}\n\n${pick(TAGS, 2).join(" ")}` });
