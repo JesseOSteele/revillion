@@ -102,7 +102,7 @@ if (format === "pick") {
   ending = ["DID YOU GET IT<br>BEFORE THE END?", "HOW FAST<br>WERE YOU?"];
   intro = "Guess the hidden answer before the letters fill in."; titles = [`Guess the hidden answer: ${subject}`, `Can you solve it? ${subject}`];
 } else if (format === "vowels" || format === "anagram") {
-  const list = format === "vowels" ? words.slice(0, 3) : words.slice(0, 1), hidden = format === "vowels" ? list.map((a) => vowelless(a.name).split("").join(" ").replace(/   /g, " &nbsp; ")) : list.map((a) => scramble(a.name));
+  const list = (format === "vowels" ? words.slice(0, 3) : words.slice(0, 1)).sort((x, y) => x.pts - y.pts), hidden = format === "vowels" ? list.map((a) => vowelless(a.name).split("").join(" ").replace(/   /g, " &nbsp; ")) : list.map((a) => scramble(a.name));
   for (const [i] of list.entries()) { await add(card(`<span style="font-size:${format === "vowels" ? "1.25rem" : "1.9rem"};letter-spacing:.08em">${hidden[i]}</span>`)); sfx("pop"); await wait(400); }
   await think(format === "vowels" ? "WHAT ARE THEY?" : "UNSCRAMBLE IT", format === "vowels" ? 6 : 5);
   await set(""); await reveal(list, 800);
