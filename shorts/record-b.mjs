@@ -4,7 +4,9 @@ import { start, pick, day } from "./common.mjs";
 const [site = "http://localhost:8765/", out = "shorts/out-b"] = process.argv.slice(2);
 const ORDER = ["ladder", "pick", "mystery", "beat", "higher", "vowels", "letter", "rapid", "anagram", "rank"];
 if (readFileSync("index.html", "utf8").includes("function arenaOn")) { ORDER.splice(3, 0, "party"); ORDER.splice(8, 0, "partyturn"); }   // only once Fish frenzy is on the live site
+ORDER.splice(5, 0, "race");
 let format = process.env.FORMAT || pick(ORDER);
+if (format === "race") { await import("./record-r.mjs"); process.exit(0); }
 if (format.startsWith("party")) { await import("./record-p.mjs"); process.exit(0); }
 const { pg, overlay, clear, hook, sfx, openDive, finish, small } = await start(site, out, 3);
 
