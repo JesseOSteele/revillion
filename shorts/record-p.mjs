@@ -1,4 +1,4 @@
-// Puffer party clips: the real Crew dive rules, played by made-up players. FORMAT=party (knockout) or partyturn (your turn).
+// Fish frenzy clips: the real Crew dive rules, played by made-up players. FORMAT=party (knockout) or partyturn (your turn).
 import { start, pick, day } from "./common.mjs";
 const [site = "http://localhost:8765/", out = "shorts/out-b"] = process.argv.slice(2);
 const format = process.env.FORMAT === "partyturn" || process.env.FORMAT === "party" ? process.env.FORMAT : (day % 2 ? "party" : "partyturn");
@@ -7,7 +7,7 @@ const wait = (ms) => pg.waitForTimeout(ms);
 const knock = format === "party";
 
 const HOOKS = {
-  party: [["PUFFER PARTY:", "LAST ONE AFLOAT WINS"], ["DON'T MISS", "OR YOU'RE OUT 🐡"], ["REVISION WITH", "YOUR MATES 🐡"], ["ONE WRONG ANSWER", "AND YOU'RE GONE"]],
+  party: [["FISH FRENZY:", "LAST ONE AFLOAT WINS"], ["DON'T MISS", "OR YOU'RE OUT 🐡"], ["REVISION WITH", "YOUR MATES 🐡"], ["ONE WRONG ANSWER", "AND YOU'RE GONE"]],
   partyturn: [["THE PUFFER IS", "COMING FOR YOU"], ["YOUR TURN IS NEXT.", "THINK FAST 🐡"], ["THE EASY ONES", "GET TAKEN FIRST"], ["CAN YOU SURVIVE", "THE PUFFER? 🐡"]],
 };
 const BOTS = pick([["KelpQueen", "InkySquid", "Barnacle", "SirBubbles"], ["TideTurner", "CoralKid", "DeepDave", "Limpet"], ["Anemone", "Skipper", "MantaMo", "Periwinkle"]]);
@@ -24,6 +24,7 @@ await hook(h1, h2, 2400, async () => {
     return { p: PM.q.p, t: PM.q.t };
   }, [BOTS, knock, focus, day]);
 });
+await overlay("url", "revillion.uk", "bottom:6px;font-size:1.05rem;letter-spacing:.14em;opacity:.9;");   // the arena has its own header at the top
 console.log("q", format, q.t, "|", q.p);
 
 const caption = (html) => overlay("cap", `<div class="clipPop" style="font-size:1.5rem;line-height:1.2;padding:0 16px">${html}</div>`, "bottom:34px;");
@@ -62,7 +63,7 @@ if (knock) {
   }
   sfx("rare");
   ending = ["LAST ONE AFLOAT 🏆<br>COULD YOU BE?", "WHO ARE YOU<br>TAKING DOWN?"];
-  titles = [`Puffer party: last one afloat`, `GCSE revision with your mates 🐡`, `One miss and you're out`]; intro = "Puffer party: take turns, one miss and you're out. Send this to who you'd beat.";
+  titles = [`Fish frenzy: last one afloat`, `GCSE revision with your mates 🐡`, `One miss and you're out`]; intro = "Fish frenzy: take turns, one miss and you're out. Send this to who you'd beat.";
 } else {
   for (const pts of [20, 20, 40, 40]) await turn({ pts, speed: 40 });
   await pg.evaluate(() => { PM.S.turn = 0; startTurn(); });
@@ -72,7 +73,7 @@ if (knock) {
   await pg.type("#in", name, { delay: 70 }); await wait(250); await pg.press("#in", "Enter"); sfx("rare");
   await caption(`SURVIVED! 🐡<br><span style="color:#f3c24f">“${name.toUpperCase()}”</span>`); await wait(2000); await clear("cap");
   ending = ["WHAT WOULD<br>YOU HAVE SAID?", "COMMENT YOUR<br>ANSWER 🐡"];
-  titles = [`Your turn. The easy ones are gone 🐡`, `Can you survive the puffer?`, `Puffer party: ${q.t.replace(/\s*\(.*\)/, "")}`]; intro = "The easy answers are taken. What would you say?";
+  titles = [`Your turn. The easy ones are gone 🐡`, `Can you survive the puffer?`, `Fish frenzy: ${q.t.replace(/\s*\(.*\)/, "")}`]; intro = "The easy answers are taken. What would you say?";
 }
 await wait(300);
 await overlay("end", `<div style="background:#050d1cee;position:fixed;inset:0;z-index:-1"></div><div style="padding-top:28vh"><div class="clipPop" style="font-size:1.9rem;line-height:1.2">${pick(ending, 1)}</div><div style="margin-top:34px;font-size:2rem;color:#ff5c8a;text-shadow:none">revillion.uk</div><div style="margin-top:10px;font-size:.9rem;${small}">PLAY WITH YOUR MATES · FREE</div></div>`, "inset:0;");
