@@ -174,3 +174,8 @@
 - **ACCEPT** · Spanish (AQA) · "Spanish: name any adjective to describe a school subject, teacher or job (in Spanish)" → **soporifero** (reported 1x)  
   'Soporífero' (or 'soporifero') is a valid Spanish adjective meaning sleep-inducing or soporific, which appropriately describes a boring school subject or teacher.  
   Add: soporífero, soporifero
+
+## 2026-12-31
+
+- **REJECT** · History (Edexcel) · "Name any satellite, spacecraft, missile, or weapon technology developed or deployed during the Cold War (1945–1991)." → **weapon of mass destruction** (reported 1x)  
+  'Weapon of mass destruction' is a general category of weapons rather than a specific technology, missile, spacecraft, or satellite developed or deployed during the Cold War.
