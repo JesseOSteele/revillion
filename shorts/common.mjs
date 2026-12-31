@@ -33,10 +33,10 @@ export async function start(site, out, trackOffset) {
   const cues = [];
   const sfx = (name) => cues.push({ name, at: (Date.now() - t0) / 1000 });
   const small = `letter-spacing:.3em;color:${ACCENT};text-shadow:none`;
-  const hook = async (a, b, ms) => {
+  const hook = async (a, b, ms, open) => {
     sfx("dive");
     await overlay("hook", `<div style="font-size:2.2rem;line-height:1.15;padding:0 14px">${a}<br><span class="clipPop" style="display:inline-block;color:${ACCENT}">${b}</span></div><div style="margin-top:16px;font-size:1rem;${small}">FREE · GCSE · NEW DIVE DAILY</div>`, "top:0;bottom:0;padding-top:30vh;background:#050d1cd0;");
-    await openDive();   // the hook covers the game's 3 second countdown, so there is no dead air
+    await (open || openDive)();   // the hook covers the game's 3 second countdown, so there is no dead air
     await pg.waitForTimeout(ms); await clear("hook");
     await overlay("url", "revillion.uk", "top:10px;font-size:1.05rem;letter-spacing:.14em;opacity:.9;");
   };
@@ -55,5 +55,5 @@ export async function start(site, out, trackOffset) {
     writeFileSync(`${out}/meta.json`, JSON.stringify({ video: path, start: (t0 - recStart) / 1000, secs, track, cues, ...meta, caption: meta.description.replace(" #shorts", "") }, null, 1));
     console.log("saved", path, secs.toFixed(1) + "s", track, "|", meta.title);
   };
-  return { pg, overlay, clear, hook, sfx, openDive, finish, small };
+  return { pg, overlay, clear, hook, sfx, openDive, finish, small, focus: FOCUS };
 }
