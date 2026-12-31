@@ -3,7 +3,7 @@
 import { start, pick, day } from "./common.mjs";
 const [site = "http://localhost:8765/", out = "shorts/out-b"] = process.argv.slice(2);
 const format = process.env.FORMAT || pick(["ladder", "pick", "beat"]);
-const { pg, overlay, clear, hook, sfx, openDive, skip, finish, small } = await start(site, out, 3);
+const { pg, overlay, clear, hook, sfx, finish, small } = await start(site, out, 3);
 
 const HOOKS = {
   ladder: [["GCSE QUIZ:", "5 SECONDS TO THINK"], ["CAN YOU NAME", "ONE IN 5 SECONDS?"], ["QUICK QUIZ", "NO GOOGLING"], ["TRY THIS", "BEFORE YOU SCROLL"]],
@@ -11,8 +11,7 @@ const HOOKS = {
   beat: [["EVERYONE SAYS THE", "SAME ANSWER..."], ["DON'T BE", "BASIC 🌊"], ["CAN YOU BEAT THE", "OBVIOUS ANSWER?"], ["TOO OBVIOUS.", "GO RARER"]],
 };
 const [h1, h2] = pick(HOOKS[format]);
-await hook(h1, h2, 1800);
-await openDive();
+await hook(h1, h2, 2400);
 await pg.waitForFunction(() => document.getElementById("in") && document.getElementById("cdn"), null, { timeout: 20000 });
 const info = await pg.evaluate(() => {
   const q = G.qs[G.ids[G.n]], all = q.a.filter(x => !x.tc), nice = all.filter(x => x.name.length >= 4 && x.name.length <= 26 && !/^[\d\s.\-+]+$/.test(x.name)), pool = nice.length >= 5 ? nice : all;
@@ -20,8 +19,6 @@ const info = await pg.evaluate(() => {
   return { p: q.p, t: q.t, tiers: tiers.map((a) => a && { name: a.name, pts: a.pts }) };
 });
 console.log("q", format, info.t, info.tiers.map(a => a && a.name).join(" | "));
-await pg.waitForTimeout(900);
-await skip();
 await pg.waitForFunction(() => { const c = document.getElementById("cdn"); return !c || !c.offsetParent; }, null, { timeout: 20000 });
 
 const NAMES = { 20: ["PLANKTON", "#d3d8e0"], 40: ["SCHOOLER", "#8fd6ff"], 60: ["RARE CATCH", "#ff6b78"], 80: ["DEEP CUT", "#b58cf7"], 100: ["ONE IN A REVILLION", "#f3c24f"] };

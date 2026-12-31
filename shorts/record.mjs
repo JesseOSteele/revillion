@@ -1,7 +1,7 @@
 // Clip A, gameplay: node shorts/record.mjs <siteUrl> <outDir>
 import { start, pick } from "./common.mjs";
 const [site = "http://localhost:8765/", out = "shorts/out"] = process.argv.slice(2);
-const { pg, overlay, clear, hook, sfx, openDive, skip, finish, small } = await start(site, out, 0);
+const { pg, overlay, clear, hook, sfx, finish, small } = await start(site, out, 0);
 
 const HOOKS = [
   ["POV: YOU FOUND A GCSE", "REVISION GAME THAT SLAPS"], ["REVISION, BUT YOU'RE", "A SUBMARINE"], ["CAN YOU NAME THE", "RAREST ANSWER?"],
@@ -13,8 +13,7 @@ const ENDS = ["CAN YOU GO DEEPER?", "BEAT MY DEPTH", "NEW DIVE EVERY DAY", "TRY 
 const SAYS = ["EVERYONE SAYS", "DON'T SAY", "TOO EASY:", "YOUR MATE SAYS", "THE OBVIOUS ONE:"];
 const RANK = { 3: ["NICE!", "#8fd6ff"], 5: ["DEEPER!", "#b58cf7"], 6: ["ONE IN A REVILLION!", "#f3c24f"] };
 const [h1, h2] = pick(HOOKS);
-await hook(h1, h2, 1900);
-await openDive();
+await hook(h1, h2, 2400);
 const targets = [3, 5, 6];   // Schooler, Deep cut, One in a Revillion: deeper every question
 let first = "", firstSubject = "", firstCommon = "", n = 0;
 for (const target of targets) {
@@ -22,10 +21,8 @@ for (const target of targets) {
   const info = await pg.evaluate((target) => { const q = G.qs[G.ids[G.n]]; const all = q.a.filter(x => !x.tc), nice = all.filter(x => x.name.length >= 5 && !/^[\d\s.\-+]+$/.test(x.name)), pool = nice.length ? nice : all; const a = [...pool].sort((x, y) => Math.abs(rankIdx(x.pts) - target) - Math.abs(rankIdx(y.pts) - target))[0]; return { name: a.name, p: q.p, t: q.t, common: [...all].sort((x, y) => x.pts - y.pts)[0].name }; }, target);
   console.log("q", info.t, info.name); if (!first) { first = info.p; firstSubject = info.t.replace(/\s*\(.*\)/, ""); firstCommon = info.common; }
   await overlay("cap", `<div class="clipPop" style="font-size:1.05rem;letter-spacing:.08em">${pick(SAYS, n++)}<br><span style="font-size:1.5rem;color:#ffd166">“${info.common.toUpperCase()}”</span></div>`, "bottom:150px;");
-  await pg.waitForTimeout(700);
-  await skip();
   await pg.waitForFunction(() => { const i = document.getElementById("in"), c = document.getElementById("cdn"); return i && c && !c.offsetParent; }, null, { timeout: 20000 });
-  await pg.waitForTimeout(250);
+  await pg.waitForTimeout(n === 1 ? 1600 : 250);   // the hook covered the first question, so give time to read it
   await pg.type("#in", info.name, { delay: 70 });
   await pg.waitForTimeout(350);
   await pg.press("#in", "Enter");

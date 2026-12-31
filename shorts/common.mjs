@@ -15,7 +15,7 @@ export async function start(site, out, trackOffset) {
   const recStart = Date.now();                       // the recording starts with the page
   await pg.goto(site, { waitUntil: "domcontentloaded" });
   await pg.waitForTimeout(2500);
-  await pg.addStyleTag({ content: `#hb,#betatag{display:none!important}
+  await pg.addStyleTag({ content: `#hb,#betatag,#skip{display:none!important}
 @keyframes clipPop{0%{transform:scale(.6);opacity:0}65%{transform:scale(1.07);opacity:1}100%{transform:scale(1)}}
 @keyframes clipIn{from{transform:translateX(-110%)}to{transform:none}}
 @keyframes clipBar{from{width:100%}to{width:0}}
@@ -34,6 +34,7 @@ export async function start(site, out, trackOffset) {
   const hook = async (a, b, ms) => {
     sfx("dive");
     await overlay("hook", `<div class="clipPop" style="font-size:2.2rem;line-height:1.15;padding:0 14px">${a}<br><span style="color:${ACCENT}">${b}</span></div><div style="margin-top:16px;font-size:1rem;${small}">FREE · GCSE · NEW DIVE DAILY</div>`, "top:0;bottom:0;padding-top:30vh;background:#050d1cd0;");
+    await openDive();   // the hook covers the game's 3 second countdown, so there is no dead air
     await pg.waitForTimeout(ms); await clear("hook");
     await overlay("url", "revillion.uk", "top:10px;font-size:1.05rem;letter-spacing:.14em;opacity:.9;");
   };
@@ -44,8 +45,6 @@ export async function start(site, out, trackOffset) {
     await pg.evaluate((focus) => { const oa = ask; window.ask = function () { if (G && G.n === 0 && !G._clip) { G._clip = 1; const r = (i) => { const t = G.qs[i].t; return /Maths/.test(t) ? 2 : t.includes(focus) ? 0 : 1; }; G.ids = G.ids.map((i, k) => [i, k]).sort((a, b) => r(a[0]) - r(b[0]) || a[1] - b[1]).map((x) => x[0]); } return oa.apply(this, arguments); }; }, FOCUS);
     await pg.click("#day");
   };
-  // skip the game's "descending" countdown: dead air in a clip
-  const skip = () => pg.getByText("SKIP", { exact: true }).click({ timeout: 1500 }).catch(() => {});
   const finish = async (meta) => {
     const secs = (Date.now() - t0) / 1000, video = pg.video();
     await ctx.close(); await browser.close();
@@ -54,5 +53,5 @@ export async function start(site, out, trackOffset) {
     writeFileSync(`${out}/meta.json`, JSON.stringify({ video: path, start: (t0 - recStart) / 1000, secs, track, cues, ...meta, caption: meta.description.replace(" #shorts", "") }, null, 1));
     console.log("saved", path, secs.toFixed(1) + "s", track, "|", meta.title);
   };
-  return { pg, overlay, clear, hook, sfx, openDive, skip, finish, small };
+  return { pg, overlay, clear, hook, sfx, openDive, finish, small };
 }
