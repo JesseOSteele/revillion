@@ -179,3 +179,9 @@
 
 - **REJECT** · History (Edexcel) · "Name any satellite, spacecraft, missile, or weapon technology developed or deployed during the Cold War (1945–1991)." → **weapon of mass destruction** (reported 1x)  
   'Weapon of mass destruction' is a general category of weapons rather than a specific technology, missile, spacecraft, or satellite developed or deployed during the Cold War.
+
+## 2027-01-01
+
+- **ACCEPT** · Triple Science (AQA) · "Name any non-communicable disease, deficiency disease, or non-infectious health condition." → **Benign paraxysmal positional vertigo** (reported 1x)  
+  Benign paroxysmal positional vertigo (BPPV) is a non-communicable inner ear condition not caused by a pathogen. Phonetic spelling errors like 'paraxysmal' are accepted in GCSE Science when the term is clear and unambiguous.  
+  Add: Benign paroxysmal positional vertigo, BPPV, Benign paraxysmal positional vertigo
