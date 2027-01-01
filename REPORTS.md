@@ -185,3 +185,9 @@
 - **ACCEPT** · Triple Science (AQA) · "Name any non-communicable disease, deficiency disease, or non-infectious health condition." → **Benign paraxysmal positional vertigo** (reported 1x)  
   Benign paroxysmal positional vertigo (BPPV) is a non-communicable inner ear condition not caused by a pathogen. Phonetic spelling errors like 'paraxysmal' are accepted in GCSE Science when the term is clear and unambiguous.  
   Add: Benign paroxysmal positional vertigo, BPPV, Benign paraxysmal positional vertigo
+
+## 2027-01-01
+
+- **ACCEPT** · History (Edexcel) · "Elizabethan England: name any part of Elizabethan society, culture or exploration" → **circumnavigation** (reported 1x)  
+  Drake's circumnavigation of the globe (1577–80) is a named key topic under Elizabethan exploration in the Edexcel specification.  
+  Add: Circumnavigation, Drake's circumnavigation, Circumnavigation of the globe

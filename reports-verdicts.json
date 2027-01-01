@@ -662,5 +662,19 @@
    "BPPV",
    "Benign paraxysmal positional vertigo"
   ]
+ },
+ {
+  "d": "2027-01-01",
+  "subject": "History (Edexcel)",
+  "q": "Elizabethan England: name any part of Elizabethan society, culture or exploration",
+  "a": "circumnavigation",
+  "count": 1,
+  "verdict": "accept",
+  "reason": "Drake's circumnavigation of the globe (1577–80) is a named key topic under Elizabethan exploration in the Edexcel specification.",
+  "names": [
+   "Circumnavigation",
+   "Drake's circumnavigation",
+   "Circumnavigation of the globe"
+  ]
  }
 ]
