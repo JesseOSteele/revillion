@@ -36,6 +36,6 @@ let idx = head("GCSE revision answers, every day | Revillion", "Yesterday's ques
 idx += days.map((d) => `<li><a href="/answers/${d}.html">${esc(nice(d))}</a></li>`).join("") || "<li>The first answers will appear tomorrow.</li>";
 writeFileSync("answers/index.html", idx + "</ul>" + foot);
 // sitemap
-const urls = [["", "daily", "1.0"], ["subjects.html", "monthly", "0.7"], ["answers/", "daily", "0.8"], ["privacy.html", "yearly", "0.2"], ...days.map((d) => [`answers/${d}.html`, "never", "0.5"])];
+const urls = [["", "daily", "1.0"], ["subjects.html", "monthly", "0.7"], ["gcse-krillion.html", "monthly", "0.8"], ["answers/", "daily", "0.8"], ["privacy.html", "yearly", "0.2"], ...days.map((d) => [`answers/${d}.html`, "never", "0.5"])];
 writeFileSync("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(([u, c, p]) => `<url><loc>https://revillion.uk/${u}</loc><changefreq>${c}</changefreq><priority>${p}</priority></url>`).join("\n")}\n</urlset>\n`);
 console.log(`answers: ${days.length} published day(s), today is ${today}`);
